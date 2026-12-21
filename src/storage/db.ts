@@ -1,0 +1,18 @@
+import type {TrialRecord} from '../types';
+const NAME='cognitive-lab',VER=1;
+const open=()=>new Promise<IDBDatabase>((res,rej)=>{const r=indexedDB.open(NAME,VER);
+ r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('sessions',{keyPath:'id'});const t=d.createObjectStore('trials',{autoIncrement:true});t.createIndex('session','sessionId');
+  d.createObjectStore('profiles',{keyPath:'moduleId'});d.createObjectStore('active',{keyPath:'id'});};
+ r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});
+const tx=async<T>(s:string,m:IDBTransactionMode,f:(o:IDBObjectStore)=>IDBRequest<T>)=>{const d=await open();
+ return new Promise<T>((res,rej)=>{const q=f(d.transaction(s,m).objectStore(s));q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);});};
+export const putSession=(s:{id:string})=>tx('sessions','readwrite',o=>o.put(s));
+export const allSessions=()=>tx<any[]>('sessions','readonly',o=>o.getAll());
+export const addTrial=(t:TrialRecord)=>tx('trials','readwrite',o=>o.add(t));
+export const trialsFor=async(id:string)=>(await tx<TrialRecord[]>('trials','readonly',o=>o.getAll())).filter(t=>t.sessionId===id);
+export const putProfile=(p:{moduleId:string}&Record<string,unknown>)=>tx('profiles','readwrite',o=>o.put(p));
+export const allProfiles=()=>tx<any[]>('profiles','readonly',o=>o.getAll());
+export const saveActive=(s:{id:"current"}&Record<string,unknown>)=>tx('active','readwrite',o=>o.put(s));
+export const loadActive=()=>tx<any>('active','readonly',o=>o.get('current'));
+export const clearActive=()=>tx('active','readwrite',o=>o.delete('current'));
+export const wipeAll=()=>new Promise<void>((res,rej)=>{const r=indexedDB.deleteDatabase(NAME);r.onsuccess=()=>res();r.onerror=()=>rej(r.error);});

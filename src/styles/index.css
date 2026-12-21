@@ -1,0 +1,3 @@
+@tailwind base;@tailwind components;@tailwind utilities;
+html,body,#root{height:100%}body{background:#0F172A;color:#F8FAFC;font-family:Inter,system-ui,sans-serif;touch-action:manipulation;overscroll-behavior:none}
+.num{font-variant-numeric:tabular-nums}
