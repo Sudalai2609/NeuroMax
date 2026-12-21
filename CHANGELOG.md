@@ -1,4 +1,6 @@
 # Changelog
+## Stage 3b – remaining three modules (all six now implemented)
+Stroop+Flanker (rule switching every 3-5 trials, 70% incongruent, congruent/neutral conditions, D/F/J/K + touch, level scales window/flankers/switch rate; omissions kept out of the staircase); Deductive Logic (reverse-generated puzzles, constraint-propagation verifier = unique and solvable without guessing, brute-force cross-check in tests, 3x3/4x3/5x4, pair/not/neither/if clues, error counting, solution explanation); Raven (rule engine over shape/fill/rotation/count with 1-3 simultaneous rules, ambiguity check over all row-wise hypotheses, misreading-based distractors, rule explanation).
 ## Stage 3a – first three modules
 Go/No-Go + PVT (80/20, ISI 1-6 s, false-start flagging <100 ms, staircase over valid outcomes only, deadline 1100→700 ms); Dual N-Back (seeded blocks of 20+N, 30/30/10 target mix, separate visual/audio accuracy, block-based N adaptation, speech synthesis letters); Mental Rotation (seeded asymmetric connected polyominoes, matrix transforms, unique distractors, 3-up/2-down). Registry wired; module logic unit-tested. main.tsx fixed. Stroop, Logic, Raven still pending (3b).
 ## Stage 2 – shell, dashboard, session runner

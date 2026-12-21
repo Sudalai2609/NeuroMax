@@ -1,0 +1,43 @@
+import {useEffect,useRef,useState} from 'react';
+import type {ModuleViewProps} from '../../types';
+import {stamp} from '../../engines/timing';import {Staircase} from '../../engines/staircase';
+import {clueText,explain,generatePuzzle,type Puzzle} from './logic';
+interface Cur{p:Puzzle;L:number;onset:number;errors:number;marks:number[][][]}
+const SYM=['','✗','✓'];
+export function Logic({sessionId,level,adaptive,onTrial,onLevel}:ModuleViewProps){
+ const L0=Math.min(3,Math.max(1,level));
+ const [p,setP]=useState<Puzzle|null>(null),[done,setDone]=useState(false),[errs,setErrs]=useState(0),[,tick]=useState(0);
+ const st=useRef<Staircase|null>(null);if(!st.current)st.current=new Staircase({min:1,max:3,start:L0});
+ const R=useRef({trial:0,cur:null as Cur|null,dead:false});
+ const markRef=useRef<(c:number,i:number,j:number)=>void>(()=>{}),nextRef=useRef<()=>void>(()=>{});
+ useEffect(()=>{
+  const S=R.current;
+  const rec=(c:Cur,valid:boolean,t:number|null)=>{const ok=c.errors===0;
+   onTrial({sessionId,moduleId:'logic',trial:++S.trial,level:c.L,stimulus:{seed:c.p.seed,n:c.p.n,cats:c.p.cats,clues:c.p.clues.length},correct:c.p.solution,response:{errors:c.errors,marks:c.marks},
+    isCorrect:valid?ok:null,onsetMs:c.onset,responseMs:t,rtMs:t===null?null:t-c.onset,valid,error:!valid?'interrupted':ok?'none':'wrong'});};
+  const next=()=>{if(S.dead)return;const L=adaptive?st.current!.level:L0;let pz:Puzzle|null=null;
+   for(let k=0;k<3&&!pz;k++){try{pz=generatePuzzle(L,(Math.random()*2**32)>>>0);}catch{pz=null;}}
+   if(!pz)return;
+   const c:Cur={p:pz,L,onset:0,errors:0,marks:Array.from({length:pz.cats},()=>Array.from({length:pz!.n},()=>Array<number>(pz!.n).fill(0)))};
+   S.cur=c;setP(pz);setDone(false);setErrs(0);requestAnimationFrame(()=>{if(!S.dead&&S.cur===c)c.onset=stamp();});};
+  markRef.current=(ci,i,j)=>{const t=stamp(),c=S.cur;if(!c||c.onset===0)return;
+   const row=c.marks[ci]![i]!,nv=(row[j]!+1)%3,truth=c.p.solution[ci]![j]===i;
+   if((nv===2&&!truth)||(nv===1&&truth)){c.errors++;setErrs(c.errors);}
+   row[j]=nv;tick(x=>x+1);
+   let all=true;for(let k=1;k<c.p.cats;k++)for(let a=0;a<c.p.n;a++)for(let b=0;b<c.p.n;b++)if(c.p.solution[k]![b]===a&&c.marks[k]![a]![b]!==2)all=false;
+   if(all){S.cur=null;rec(c,true,t);setDone(true);if(adaptive){const ch=st.current!.record(c.errors===0);if(ch)onLevel(ch);}}};
+  nextRef.current=()=>{if(S.cur===null)next();};
+  next();
+  return()=>{S.dead=true;if(S.cur){const c=S.cur;S.cur=null;rec(c,false,null);}};
+ // eslint-disable-next-line react-hooks/exhaustive-deps
+ },[]);
+ const cur=R.current.cur;
+ return(<div className="h-full overflow-y-auto text-sm">{p&&<div className="grid md:grid-cols-2 gap-4">
+  <div><div className="text-xs text-muted mb-1">Tap a cell: ✗ (not paired) → ✓ (paired) → clear. Errors: <span className="num">{errs}</span></div>
+   {Array.from({length:p.cats-1},(_,k)=>{const ci=k+1;return(<table key={ci} className="mb-3 border-collapse"><thead><tr><th className="text-left text-xs text-muted pr-2">{p.catNames[0]} / {p.catNames[ci]}</th>{p.names[ci]!.map(nm=><th key={nm} className="text-xs font-normal px-1">{nm}</th>)}</tr></thead>
+    <tbody>{p.names[0]!.map((who,i)=><tr key={who}><td className="pr-2 text-xs">{who}</td>{p.names[ci]!.map((_,j)=>{const m=cur?cur.marks[ci]![i]![j]!:(done?(p.solution[ci]![j]===i?2:0):0);
+     return<td key={j}><button className={`w-10 h-10 border border-line ${m===2?'text-accent':'text-muted'}`} onPointerDown={()=>markRef.current(ci,i,j)}>{SYM[m]}</button></td>;})}</tr>)}</tbody></table>);})}</div>
+  <div><div className="text-xs text-muted mb-1">Clues</div><ol className="list-decimal pl-5 space-y-1">{p.clues.map((cl,i)=><li key={i}>{clueText(p,cl)}</li>)}</ol>
+   {done&&<div className="mt-3 border-t border-line pt-2"><div>Solved with {errs} error{errs===1?'':'s'}. Solution:</div>{explain(p).map(l=><div key={l} className="text-muted">{l}</div>)}
+    <p className="text-xs text-muted mt-1">Verified: these clues admit exactly one solution, reachable by elimination without guessing.</p>
+    <button className="mt-2 min-h-11 px-3 rounded border border-line" onClick={()=>nextRef.current()}>Next puzzle</button></div>}</div></div>}</div>);}
