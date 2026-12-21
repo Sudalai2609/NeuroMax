@@ -2,7 +2,7 @@
 Private, local-first cognitive training PWA. Data stays in IndexedDB on your device.
 
 ## Status
-Stages 1-2 complete (see CHANGELOG.md). The six modules are not implemented yet (Stage 3); analytics (5) and export/import (7) pending.
+Stages 1-2 and 3a complete (see CHANGELOG.md). Implemented modules: Go/No-Go+PVT, Dual N-Back, Mental Rotation. Pending: Stroop+Flanker, Deductive Logic, Raven (3b), adaptive polish (4), analytics (5), PWA checks (6), export/import (7).
 
 ## Develop
 `npm install && npm run dev` · tests: `npm test` · build: `npm run build`
