@@ -10,7 +10,7 @@ export const putSession=(s:{id:string})=>tx('sessions','readwrite',o=>o.put(s));
 export const allSessions=()=>tx<any[]>('sessions','readonly',o=>o.getAll());
 export const addTrial=(t:TrialRecord)=>tx('trials','readwrite',o=>o.add(t));
 export const trialsFor=async(id:string)=>(await tx<TrialRecord[]>('trials','readonly',o=>o.getAll())).filter(t=>t.sessionId===id);
-export const putProfile=(p:{moduleId:string}&Record<string,unknown>)=>tx('profiles','readwrite',o=>o.put(p));
+export const putProfile=(p:{moduleId:string})=>tx('profiles','readwrite',o=>o.put(p));
 export const allProfiles=()=>tx<any[]>('profiles','readonly',o=>o.getAll());
 export const saveActive=(s:{id:"current"}&Record<string,unknown>)=>tx('active','readwrite',o=>o.put(s));
 export const loadActive=()=>tx<any>('active','readonly',o=>o.get('current'));

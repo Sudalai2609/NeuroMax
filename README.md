@@ -2,7 +2,7 @@
 Private, local-first cognitive training PWA. Data stays in IndexedDB on your device.
 
 ## Status
-Stages 1-3 complete (see CHANGELOG.md): all six modules implemented. Pending: adaptive polish (4), analytics (5), PWA checks (6), export/import (7), full QA (8).
+Stages 1-5 complete (see CHANGELOG.md). Pending: PWA checks (6), export/import and data reset (7), full QA (8).
 
 ## Develop
 `npm install && npm run dev` · tests: `npm test` · build: `npm run build`

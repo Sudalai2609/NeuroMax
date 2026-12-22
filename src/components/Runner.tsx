@@ -1,23 +1,37 @@
 import {useEffect,useRef,useState} from 'react';
-import type {LevelChange,Mode,ModuleId,SessionRecord,TrialRecord} from '../types';
-import {Scheduler} from '../engines/scheduler';import {deviceInfo} from '../engines/timing';
+import type {DifficultyProfile,LevelChange,Mode,ModuleId,SessionRecord,TrialRecord} from '../types';
+import {Scheduler} from '../engines/scheduler';import {deviceInfo,stamp} from '../engines/timing';
+import {hiddenDuring} from '../engines/visibility';import {inputAt} from '../engines/input';
 import {addTrial,clearActive,putProfile,putSession,saveActive,trialsFor} from '../storage/db';
-import {resultFrom,START_LEVEL} from '../storage/stats';import {NAMES,VIEWS} from '../modules/registry';import {mmss} from '../utilities/format';
-export interface RunSpec{mode:Mode;slots:ModuleId[];slotMs:number;restore?:{id:string;activeMs:number;startedAt:string;changes:Record<string,LevelChange[]>}}
-export function Runner({spec,levels,onDone}:{spec:RunSpec;levels:Record<string,number>;onDone:(r:SessionRecord)=>void}){
- const S=useRef<Scheduler|null>(null);if(!S.current)S.current=new Scheduler(spec.slots,spec.slotMs,spec.restore?.activeMs??0);
+import {ASSESSMENT_LEVEL,resultFrom,START_LEVEL,updateProfile} from '../storage/stats';
+import {NAMES,VIEWS} from '../modules/registry';import {mmss} from '../utilities/format';
+export interface RunSpec{mode:Mode;slots:ModuleId[];slotMs:number;restore?:{id:string;activeMs:number;startedAt:string;changes:Record<string,LevelChange[]>;wall:number;interruptions:{at:number;ms:number}[]}}
+export function Runner({spec,profiles,onDone}:{spec:RunSpec;profiles:Record<string,DifficultyProfile>;onDone:(r:SessionRecord)=>void}){
+ const rs=spec.restore;
+ const S=useRef<Scheduler|null>(null);
+ if(!S.current)S.current=new Scheduler(spec.slots,spec.slotMs,rs?.activeMs??0,rs?[...rs.interruptions,{at:rs.activeMs,ms:Math.max(0,Date.now()-rs.wall)}]:[]);
  const sched=S.current;
- const id=useRef(spec.restore?.id??crypto.randomUUID()).current,startedAt=useRef(spec.restore?.startedAt??new Date().toISOString()).current;
- const trials=useRef<TrialRecord[]>([]),changes=useRef<Record<string,LevelChange[]>>(spec.restore?.changes??{}),ended=useRef(false);
+ const id=useRef(rs?.id??crypto.randomUUID()).current,startedAt=useRef(rs?.startedAt??new Date().toISOString()).current;
+ const trials=useRef<TrialRecord[]>([]),changes=useRef<Record<string,LevelChange[]>>(rs?.changes??{}),ended=useRef(false);
  const loaded=useRef<Promise<void>|null>(null);
- if(!loaded.current)loaded.current=spec.restore?trialsFor(id).then(p=>{trials.current=[...p,...trials.current];}).catch(()=>{}):Promise.resolve();
+ if(!loaded.current)loaded.current=rs?trialsFor(id).then(p=>{trials.current=[...p,...trials.current];}).catch(()=>{}):Promise.resolve();
  const [,force]=useState(0);
- const snap=()=>saveActive({id:'current',sid:id,mode:spec.mode,slots:spec.slots,slotMs:spec.slotMs,activeMs:sched.elapsed(),startedAt,changes:changes.current}).catch(()=>{});
+ const adaptive=spec.mode!=='assessment';
+ const base=(m:ModuleId)=>adaptive?(profiles[m]?.level??START_LEVEL[m]):ASSESSMENT_LEVEL[m];
+ const startLevel=(m:ModuleId)=>{const c=changes.current[m];return adaptive&&c&&c.length?c[c.length-1]!.to:base(m);};
+ /** Every trial passes through here: trials overlapping a hidden-tab period are invalidated, and the input modality is attached. */
+ const onTrial=(t:TrialRecord)=>{let x=t;const end=t.responseMs??stamp();
+  if(t.valid&&t.onsetMs>0&&hiddenDuring(t.onsetMs,end))x={...t,valid:false,isCorrect:null,rtMs:null,error:'interrupted'};
+  x={...x,input:t.responseMs!==null?inputAt(t.onsetMs,t.responseMs):'none'};
+  trials.current.push(x);addTrial(x).catch(()=>{});};
+ const snap=()=>saveActive({id:'current',sid:id,mode:spec.mode,slots:spec.slots,slotMs:spec.slotMs,activeMs:sched.elapsed(),startedAt,changes:changes.current,wall:Date.now(),interruptions:sched.interruptions}).catch(()=>{});
  const finish=(completed:boolean)=>{if(ended.current)return;ended.current=true;sched.pause();
   void loaded.current!.then(async()=>{
-   const results=[...new Set(spec.slots)].map(m=>resultFrom(m,trials.current.filter(t=>t.moduleId===m),changes.current[m]??[],levels[m]??START_LEVEL[m]));
+   const results=[...new Set(spec.slots)].map(m=>resultFrom(m,trials.current.filter(t=>t.moduleId===m),changes.current[m]??[],base(m)));
    const rec:SessionRecord={id,mode:spec.mode,startedAt,slots:spec.slots,slotMs:spec.slotMs,activeMs:sched.elapsed(),completed,interruptions:sched.interruptions,results,device:deviceInfo()};
-   try{await putSession(rec);if(spec.mode!=='assessment')for(const r of results){const l=r.levelChanges[r.levelChanges.length-1];if(l)await putProfile({moduleId:r.moduleId,level:l.to});}await clearActive();}catch{/* storage failure: still show summary */}
+   try{await putSession(rec);
+    if(adaptive)for(const r of results)if(r.validTrials>0)await putProfile(updateProfile(profiles[r.moduleId],r,id,new Date().toISOString(),START_LEVEL[r.moduleId]));
+    await clearActive();}catch{/* storage failure: still show summary */}
    onDone(rec);});};
  useEffect(()=>{sched.start();
   const vis=()=>{if(document.hidden){sched.pause();void snap();}else sched.resume();};
@@ -26,13 +40,11 @@ export function Runner({spec,levels,onDone}:{spec:RunSpec;levels:Record<string,n
   void snap();return()=>{clearInterval(h);document.removeEventListener('visibilitychange',vis);};
  // eslint-disable-next-line react-hooks/exhaustive-deps
  },[]);
- const i=sched.slotIndex(),m=spec.slots[i]!,View=VIEWS[m],adaptive=spec.mode!=='assessment';
- const level=adaptive?(levels[m]??START_LEVEL[m]):START_LEVEL[m];
+ const i=sched.slotIndex(),m=spec.slots[i]!,View=VIEWS[m];
  return(<div className="h-full flex flex-col p-4 max-w-3xl mx-auto">
-  <div className="flex items-center justify-between text-sm"><div><span className="text-muted num">{i+1}/{spec.slots.length} · </span>{NAMES[m]}</div>
+  <div className="flex items-center justify-between text-sm"><div><span className="text-muted num">{i+1}/{spec.slots.length} · </span>{NAMES[m]}{!adaptive&&<span className="text-muted"> · fixed difficulty</span>}</div>
    <div className="num text-muted">{mmss(sched.slotRemainingMs())}</div></div>
   <div className="h-1 bg-surface my-2"><div className="h-1 bg-accent" style={{width:`${Math.min(100,sched.elapsed()/sched.total*100)}%`}}/></div>
-  <div className="flex-1 min-h-0">{View?<View key={i} sessionId={id} level={level} adaptive={adaptive}
-    onTrial={t=>{trials.current.push(t);addTrial(t).catch(()=>{});}} onLevel={c=>{(changes.current[m]??=[]).push(c);}}/>
-   :<p className="text-muted text-sm mt-8">This module is not implemented in this build yet (Stage 3). Its time slot still runs.</p>}</div>
+  <div className="flex-1 min-h-0">{View?<View key={i} sessionId={id} level={startLevel(m)} adaptive={adaptive} onTrial={onTrial} onLevel={c=>{(changes.current[m]??=[]).push(c);}}/>
+   :<p className="text-muted text-sm mt-8">This module is not implemented in this build.</p>}</div>
   <button className="self-end min-h-11 px-3 text-sm text-muted border border-line rounded" onClick={()=>finish(false)}>End session</button></div>);}
