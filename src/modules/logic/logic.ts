@@ -1,7 +1,7 @@
 import {mulberry32,pick,randInt,shuffle,type Rng} from '../../utilities/rng';
 /** Variable model: v(c,i) = anchor-category index paired with item i of category c (category 0 is the anchor, v(0,i)=i). */
 export interface Ref{c:number;i:number}
-export type Clue={t:'pair'|'not';a:Ref;b:Ref}|{t:'neither';a:Ref;b:Ref;c:Ref}|{t:'if';a:Ref;b:Ref;c:Ref;d:Ref};
+export type Clue={t:'pair';a:Ref;b:Ref}|{t:'not';a:Ref;b:Ref}|{t:'neither';a:Ref;b:Ref;c:Ref}|{t:'if';a:Ref;b:Ref;c:Ref;d:Ref};
 export interface Puzzle{seed:number;n:number;cats:number;catNames:string[];names:string[][];clues:Clue[];solution:number[][]}
 export const SIZES:[number,number][]=[[3,3],[4,3],[5,4]]; // [entities, categories] for levels 1..3
 const CATS:[string,string[]][]=[['Person',['Ana','Ben','Cai','Dee','Eli','Fay']],['Pet',['Cat','Dog','Owl','Fox','Hen','Eel']],['Drink',['Tea','Milk','Juice','Cocoa','Soda','Water']],['Sport',['Chess','Golf','Judo','Polo','Darts','Rowing']]];

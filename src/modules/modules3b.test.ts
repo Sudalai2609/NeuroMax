@@ -1,10 +1,10 @@
 import {describe,it,expect} from 'vitest';
-import {cfgFor,initState,nextTrial,seeded} from './stroop/logic';
+import {cfgFor,initState,nextTrial,seeded,type STrial} from './stroop/logic';
 import {bruteCount,generatePuzzle,holds,verifyPuzzle} from './logic/logic';
 import {ATTRS,generatePuzzle as genRaven,verify} from './raven/logic';
 describe('stroop',()=>{
  it('answers follow the rule, ~70% incongruent, runs of 3-5 for level 3',()=>{
-  const r=seeded(11);let s=initState();const ts=[];
+  const r=seeded(11);let s=initState();const ts:STrial[]=[];
   for(let i=0;i<4000;i++){const o=nextTrial(s,3,r);s=o.state;ts.push(o.trial);}
   for(const t of ts)expect(t.answer).toBe(t.rule==='ink'?t.ink:t.word);
   const inc=ts.filter(t=>t.cond==='incongruent').length/ts.length;expect(inc).toBeGreaterThan(0.65);expect(inc).toBeLessThan(0.75);
