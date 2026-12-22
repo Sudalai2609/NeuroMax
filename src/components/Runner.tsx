@@ -22,6 +22,7 @@ export function Runner({spec,profiles,onDone}:{spec:RunSpec;profiles:Record<stri
  /** Every trial passes through here: trials overlapping a hidden-tab period are invalidated, and the input modality is attached. */
  const onTrial=(t:TrialRecord)=>{let x=t;const end=t.responseMs??stamp();
   if(t.valid&&t.onsetMs>0&&hiddenDuring(t.onsetMs,end))x={...t,valid:false,isCorrect:null,rtMs:null,error:'interrupted'};
+  if(x.valid&&x.moduleId!=='gonogo'&&x.rtMs!==null&&x.rtMs<100)x={...x,valid:false,isCorrect:null,rtMs:null,error:'anticipatory'};   // Go/No-Go applies its own rule
   x={...x,input:t.responseMs!==null?inputAt(t.onsetMs,t.responseMs):'none'};
   trials.current.push(x);addTrial(x).catch(()=>{});};
  const snap=()=>saveActive({id:'current',sid:id,mode:spec.mode,slots:spec.slots,slotMs:spec.slotMs,activeMs:sched.elapsed(),startedAt,changes:changes.current,wall:Date.now(),interruptions:sched.interruptions}).catch(()=>{});

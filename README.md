@@ -2,7 +2,7 @@
 Private, local-first cognitive training PWA. Data stays in IndexedDB on your device.
 
 ## Status
-Stages 1-5 complete (see CHANGELOG.md). Pending: PWA checks (6), export/import and data reset (7), full QA (8).
+Stages 1-8 complete (see CHANGELOG.md and QA.md). Remaining: visual and device checks on a real phone.
 
 ## Develop
 `npm install && npm run dev` · tests: `npm test` · build: `npm run build`
@@ -15,3 +15,6 @@ Stages 1-5 complete (see CHANGELOG.md). Pending: PWA checks (6), export/import a
 
 ## Phone-only upload
 Create `.github/workflows/deploy.yml` in the repo (copy from this project), then upload the project `.zip` to the repo root (Add file → Upload files). The workflow extracts it, commits the files, builds and deploys.
+
+## Offline / install check (Android Chrome)
+1. Open the site once while online and wait ~10 seconds. 2. Menu ⋮ → Install app (or Add to Home screen). 3. Turn on airplane mode and open the installed app: the dashboard and all six modules should load and run. Your data stays on the device; use Data → Full backup regularly.

@@ -1,6 +1,6 @@
 import {useCallback,useEffect,useState} from 'react';import type {DifficultyProfile,SessionRecord} from '../types';
 import {allProfiles,allSessions,loadActive} from '../storage/db';import {ROTATION,SLOT_MS} from '../engines/scheduler';
-import {Dashboard} from './Dashboard';import {Train} from './Train';import {Runner,type RunSpec} from './Runner';import {Summary} from './Summary';import {Analytics} from './Analytics';
+import {Dashboard} from './Dashboard';import {Train} from './Train';import {Runner,type RunSpec} from './Runner';import {Summary} from './Summary';import {Analytics} from './Analytics';import {Data} from './Data';
 type View='dash'|'train'|'run'|'summary'|'analytics'|'data';
 const NAV:[View,string][]=[['dash','Dashboard'],['train','Train'],['analytics','Analytics'],['data','Data']];
 export function App(){
@@ -20,5 +20,5 @@ export function App(){
    {view==='train'&&<Train onStart={run}/>}
    {view==='summary'&&last&&<Summary s={last} sessions={sessions} onClose={()=>setView('dash')}/>}
    {view==='analytics'&&<Analytics sessions={sessions}/>}
-   {view==='data'&&<p className="text-muted text-sm">Export, import and data reset: Stage 7.</p>}</main>
+   {view==='data'&&<Data onChanged={()=>void reload()}/>}</main>
   <nav className="md:hidden fixed bottom-0 inset-x-0 grid grid-cols-4 bg-surface border-t border-line" style={{paddingBottom:'env(safe-area-inset-bottom)'}}>{NAV.map(([v,l])=>btn(v,l,'min-h-14 text-xs'))}</nav></div>);}
