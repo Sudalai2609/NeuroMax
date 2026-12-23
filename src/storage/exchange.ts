@@ -28,8 +28,8 @@ const esc=(v:unknown)=>{const s=v===null||v===undefined?'':typeof v==='object'?J
 const toCsv=(head:string[],rows:unknown[][])=>[head,...rows].map(r=>r.map(esc).join(',')).join('\r\n')+'\r\n';
 export const trialsCsv=(ts:TrialRecord[])=>toCsv(['sessionId','moduleId','trial','level','valid','error','isCorrect','rtMs','onsetMs','responseMs','input','correct','response','stimulus'],
  ts.map(t=>[t.sessionId,t.moduleId,t.trial,t.level,t.valid,t.error,t.isCorrect,t.rtMs,t.onsetMs,t.responseMs,t.input,t.correct,t.response,t.stimulus]));
-export const sessionsCsv=(ss:SessionRecord[])=>toCsv(['id','mode','startedAt','completed','activeMs','slotMs','modules','interruptions'],
- ss.map(s=>[s.id,s.mode,s.startedAt,s.completed,Math.round(s.activeMs),s.slotMs,[...new Set(s.slots)].join(' '),s.interruptions.length]));
+export const sessionsCsv=(ss:SessionRecord[])=>toCsv(['id','mode','startedAt','completed','activeMs','slotMs','modules','interruptions','alertness','note'],
+ ss.map(s=>[s.id,s.mode,s.startedAt,s.completed,Math.round(s.activeMs),s.slotMs,[...new Set(s.slots)].join(' '),s.interruptions.length,s.feedback?.alertness,s.feedback?.note]));
 export function modulesCsv(ss:SessionRecord[]){const keys=[...new Set(ss.flatMap(s=>s.results.flatMap(r=>Object.keys(r.extra??{}))))].sort();
  return toCsv(['sessionId','mode','startedAt','moduleId','accuracy','medianRt','trials','validTrials','peakLevel','levelChanges',...keys],
   ss.flatMap(s=>s.results.map(r=>[s.id,s.mode,s.startedAt,r.moduleId,r.accuracy,r.medianRt,r.trials,r.validTrials,r.peakLevel,r.levelChanges.length,...keys.map(k=>r.extra?.[k]??null)])));}

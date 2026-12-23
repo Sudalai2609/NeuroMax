@@ -21,8 +21,11 @@ Tested in headless Chromium against a real bundle of this source (React 19 runti
 3. `logic.ts` / `Logic.tsx` shared a name differing only by case. Component renamed `LogicGrid.tsx`.
 4. Responses under 100 ms in choice tasks are now stored as invalid anticipatory responses, not as reaction times.
 
+## Visual polish round
+Screenshots of dashboard, summary, analytics, training setup and a running task were reviewed at phone (412 px) and desktop (1280 px) size using Tailwind 4 in the test environment; the shipped build uses Tailwind 3, so small spacing differences are possible. Defects found and fixed: logic solve times shown in ms instead of seconds, the 70-80% target band hidden under the accuracy fill, "better than 100%" wording, flat Go/No-Go response button.
+
 ## Not verified (needs a real phone)
-- Visual layout, touch target sizes, portrait/landscape, Tailwind styling (no Tailwind in the test environment).
+- Real-device touch target comfort, portrait/landscape rotation, and exact Tailwind 3 rendering.
 - Spoken letters in Dual N-Back (speech synthesis); Android Chrome's install prompt; real touch latency and timing precision.
 - A trial in flight at the moment of a page refresh is not recorded.
 - A module's own staircase can still be nudged once by a trial the runner later invalidates (hidden tab).

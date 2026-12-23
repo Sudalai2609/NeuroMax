@@ -45,7 +45,7 @@ export function Runner({spec,profiles,onDone}:{spec:RunSpec;profiles:Record<stri
  return(<div className="h-full flex flex-col p-4 max-w-3xl mx-auto">
   <div className="flex items-center justify-between text-sm"><div><span className="text-muted num">{i+1}/{spec.slots.length} · </span>{NAMES[m]}{!adaptive&&<span className="text-muted"> · fixed difficulty</span>}</div>
    <div className="num text-muted">{mmss(sched.slotRemainingMs())}</div></div>
-  <div className="h-1 bg-surface my-2"><div className="h-1 bg-accent" style={{width:`${Math.min(100,sched.elapsed()/sched.total*100)}%`}}/></div>
+  <div className="progress my-2"><i style={{width:`${Math.min(100,sched.elapsed()/sched.total*100)}%`}}/></div>
   <div className="flex-1 min-h-0">{View?<View key={i} sessionId={id} level={startLevel(m)} adaptive={adaptive} onTrial={onTrial} onLevel={c=>{(changes.current[m]??=[]).push(c);}}/>
    :<p className="text-muted text-sm mt-8">This module is not implemented in this build.</p>}</div>
-  <button className="self-end min-h-11 px-3 text-sm text-muted border border-line rounded" onClick={()=>finish(false)}>End session</button></div>);}
+  <button className="btn btn-ghost self-end" onClick={()=>finish(false)}>End session</button></div>);}

@@ -1,24 +1,28 @@
 import {useEffect,useState} from 'react';import type {SessionRecord,TrialRecord} from '../types';
-import {median} from '../engines/timing';import {trialsFor} from '../storage/db';import {NAMES} from '../modules/registry';
-import {enough,rollingCompare} from '../analytics/series';import {mmss,msf,pct} from '../utilities/format';
-const delta=(c:number|null,a:number|null,n:number,unit:string)=>n<3?`n=${n}/3`:a===null||c===null?'—':`${c-a>=0?'+':''}${(c-a).toFixed(unit==='pt'?1:0)}${unit==='pt'?' pt':' ms'}`;
+import {trialsFor,putSession} from '../storage/db';import {NAMES} from '../modules/registry';import {buildFeedback} from '../analytics/feedback';
+import {mmss,msf,pct} from '../utilities/format';import {AccBar,ClassifyInfo,TierChip} from './ui';
+const Cell=({k,v}:{k:string;v:string})=><div><div className="text-muted text-[11px]">{k}</div><div className="num text-sm">{v}</div></div>;
 export function Summary({s,sessions,onClose}:{s:SessionRecord;sessions:SessionRecord[];onClose:()=>void}){
- const [tr,setTr]=useState<TrialRecord[]|null>(null);
+ const [tr,setTr]=useState<TrialRecord[]|null>(null),[al,setAl]=useState(s.feedback?.alertness??0),[note,setNote]=useState(s.feedback?.note??''),[saved,setSaved]=useState(!!s.feedback),[err,setErr]=useState('');
  useEffect(()=>{let ok=true;trialsFor(s.id).then(t=>{if(ok)setTr(t);}).catch(()=>{if(ok)setTr([]);});return()=>{ok=false;};},[s.id]);
- const all=tr??[],v=all.filter(t=>t.valid),sc=v.filter(t=>t.isCorrect!==null);
- const acc=sc.length?sc.filter(t=>t.isCorrect).length/sc.length:null,mrt=median(v.map(t=>t.rtMs).filter((x):x is number=>x!==null));
- const n=(e:string)=>all.filter(t=>t.error===e).length,intrMs=s.interruptions.reduce((a,b)=>a+b.ms,0);
- const changes=s.results.flatMap(r=>r.levelChanges.map(c=>`${NAMES[r.moduleId]}: level ${c.from} → ${c.to} (${c.reason})`));
- return(<div className="max-w-2xl"><h2 className="font-semibold">Session summary</h2>
-  <p className="text-xs text-muted num mb-3">{s.mode} · {s.completed?'completed':'ended early'} · active time {mmss(s.activeMs)}</p>
-  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3 text-xs num">
-   {[['Overall accuracy',pct(acc)],['Median RT (pooled)',msf(mrt)],['Valid / total trials',tr===null?'…':`${v.length}/${all.length}`],['Errors (om/com/wrong)',`${n('omission')}/${n('commission')}/${n('wrong')}`]]
-    .map(([k,x])=><div key={k} className="bg-surface border border-line rounded p-2"><div className="text-muted">{k}</div><div className="text-sm">{x}</div></div>)}</div>
-  <div className="overflow-x-auto"><table className="w-full text-sm"><thead className="text-muted text-xs text-left"><tr><th>Module</th><th>Acc.</th><th>Median RT</th><th>Valid/total</th><th>Acc. vs 7-day</th><th>RT vs 7-day</th></tr></thead>
-   <tbody className="num">{s.results.map(r=>{const a=rollingCompare(sessions,s,r.moduleId,'accuracy'),t=rollingCompare(sessions,s,r.moduleId,'medianRt');
-    return(<tr key={r.moduleId} className="border-t border-line"><td className="py-1 pr-2">{NAMES[r.moduleId]}</td><td>{pct(r.accuracy)}</td><td>{msf(r.medianRt)}</td>
-     <td>{r.validTrials}/{r.trials}{!enough(r)&&r.validTrials>0?' *':''}</td><td>{delta(a.cur,a.avg,a.n,'pt')}</td><td>{delta(t.cur,t.avg,t.n,'ms')}</td></tr>);})}</tbody></table></div>
-  <p className="text-xs text-muted mt-1">* below the minimum sample for comparisons. 7-day columns need at least 3 earlier sessions of the same kind.</p>
-  <div className="mt-3 text-sm"><div className="text-xs text-muted mb-1">Difficulty changes</div>{changes.length?changes.map((c,i)=><div key={i}>{c}</div>):<div className="text-muted">None this session.</div>}</div>
-  <div className="mt-3 text-xs text-muted num">Interrupted trials: {n('interrupted')} · anticipatory responses: {n('anticipatory')} · interruptions: {s.interruptions.length}{intrMs>0?` (${mmss(intrMs)} total)`:''}</div>
-  <button className="mt-4 min-h-12 px-4 rounded border border-line" onClick={onClose}>Close</button></div>);}
+ const f=buildFeedback(s,sessions,tr??[]),changes=s.results.flatMap(r=>r.levelChanges.map(c=>({m:r.moduleId,c}))),intr=s.interruptions.reduce((a,b)=>a+b.ms,0);
+ const save=async()=>{try{await putSession({...s,feedback:{alertness:al,note:note.slice(0,200)}});setSaved(true);setErr('');}catch{setErr('Could not save.');}};
+ return(<div className="max-w-2xl mx-auto fade-in"><h2 className="font-semibold mb-2">Session summary</h2>
+  <section className="card card-hero p-4 mb-3"><div className="flex items-center justify-between gap-3"><div><div className="text-[11px] tracking-widest text-muted">POOLED ACCURACY · ALL TASKS</div>
+    <div className="text-3xl font-semibold num mt-0.5">{tr===null?'…':pct(f.pooledAcc)}</div></div><TierChip tier={f.tier}/></div>
+   <div className="grid grid-cols-3 gap-3 mt-3"><Cell k="Mode" v={`${({daily:'Daily rotation',focused:'Focused',assessment:'Assessment'} as Record<string,string>)[s.mode]}${s.completed?'':' · ended early'}`}/><Cell k="Active time" v={mmss(s.activeMs)}/><Cell k="Scored trials" v={tr===null?'…':String(f.scored)}/></div>
+   <p className="text-[11px] text-muted mt-3">Pooled across tasks with different difficulty, so use the per-task tiers below for detail.</p></section>
+  <div className="grid gap-3">{f.modules.map(m=>{const r=m.result;return(<section key={m.moduleId} className="card p-3">
+   <div className="flex items-center justify-between gap-2"><div className="font-medium">{NAMES[m.moduleId]}</div><TierChip tier={m.tier}/></div>
+   {m.tier&&<div className="text-[11px] text-muted mt-0.5">{m.tier.blurb}</div>}
+   <div className="mt-2"><AccBar acc={m.enough?r.accuracy:null} base={m.accBase.mean} tier={m.tier}/><div className="flex justify-between text-[10px] text-muted mt-1"><span>0%</span><span>shaded band = 70–80% target{m.accBase.mean!==null?' · white tick = your usual mean':''}</span><span>100%</span></div></div>
+   <div className="grid grid-cols-3 gap-2 mt-2"><Cell k="Accuracy" v={m.enough?pct(r.accuracy):'—'}/><Cell k="Median RT" v={msf(r.medianRt)}/><Cell k="Valid / total" v={`${r.validTrials}/${r.trials}`}/></div>
+   <ul className="mt-2 space-y-1.5">{m.insights.map((i,k)=><li key={k} className="insight"><span className={`dot dot-${i.tone}`}/><span>{i.text}</span></li>)}</ul></section>);})}</div>
+  {f.quality.length>0&&<section className="card p-3 mt-3"><div className="text-xs text-muted mb-1">Data quality</div><ul className="space-y-1.5">{f.quality.map((q,k)=><li key={k} className="insight"><span className={`dot dot-${q.tone}`}/><span>{q.text}</span></li>)}</ul></section>}
+  <section className="card p-3 mt-3"><div className="text-xs text-muted mb-1">Difficulty changes</div>{changes.length?changes.map(({m,c},i)=><div key={i} className="text-sm num">{NAMES[m]}: level {c.from} → {c.to} <span className="text-muted">({c.reason})</span></div>):<div className="text-sm text-muted">None this session.</div>}
+   <div className="text-[11px] text-muted mt-2 num">Interruptions: {s.interruptions.length}{intr>0?` (${mmss(intr)} paused)`:''}</div></section>
+  <section className="card p-3 mt-3"><div className="text-xs text-muted mb-2">Optional: how alert did you feel? 1 = very drowsy, 5 = very alert. Saved with this session and included in exports.</div>
+   <div className="flex gap-2">{[1,2,3,4,5].map(n=><button key={n} className={`chip-btn ${al===n?'chip-btn-on':''}`} onClick={()=>{setAl(n);setSaved(false);}}>{n}</button>)}</div>
+   <input className="field w-full mt-2" maxLength={200} value={note} onChange={e=>{setNote(e.target.value);setSaved(false);}} placeholder="Note (sleep, caffeine, distractions…)"/>
+   <div className="flex items-center gap-3 mt-2"><button className="btn" disabled={!al||saved} onClick={()=>void save()}>{saved?'Saved':'Save'}</button>{err&&<span className="text-xs text-err">{err}</span>}</div></section>
+  <div className="mt-3"><ClassifyInfo/></div><button className="btn btn-primary mt-4" onClick={onClose}>Close</button></div>);}

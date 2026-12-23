@@ -49,5 +49,5 @@ export function GoNoGo({sessionId,level,adaptive,onTrial,onLevel}:ModuleViewProp
    <span className="absolute text-muted text-3xl" style={{opacity:stim?0:1}}>+</span>
    {stim==='go'&&<div className="w-24 h-24 rounded-full bg-ok"/>}
    {stim==='nogo'&&<div className="w-24 h-24 rounded-full border-8 border-ok"/>}</div>
-  <button className="mt-6 w-full max-w-sm min-h-24 rounded border border-line bg-surface text-lg" onPointerDown={()=>pressRef.current()}>RESPOND (Space)</button>
+  <button className="btn mt-6 w-full max-w-sm text-lg" style={{minHeight:96}} onPointerDown={()=>pressRef.current()}>RESPOND (Space)</button>
   <p className="text-xs text-muted mt-3">Solid circle: respond. Hollow ring: withhold.</p></div>);}

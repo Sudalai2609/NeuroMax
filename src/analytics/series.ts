@@ -30,3 +30,9 @@ export function rollingCompare(sessions:SessionRecord[],cur:SessionRecord,mod:Mo
   .map(s=>s.results.find(r=>r.moduleId===mod)).filter((r):r is ModuleResult=>!!r&&enough(r)).map(r=>metricOf(r,metric)).filter((x):x is number=>x!==null);
  const cr=cur.results.find(r=>r.moduleId===mod);
  return{cur:cr&&enough(cr)?metricOf(cr,metric):null,avg:vals.length>=3?vals.reduce((a,b)=>a+b,0)/vals.length:null,n:vals.length};}
+export const LEVEL_MAX:Record<ModuleId,number>={nback:8,stroop:5,logic:3,gonogo:5,rotation:5,raven:3};
+/** Metric values (oldest to newest) from earlier sessions of one module that meet the minimum sample. */
+export function history(sessions:SessionRecord[],mod:ModuleId,metric:string,o:{group?:Group;before?:string;exclude?:string;limit?:number}={}):number[]{
+ const g=o.group??'training',b=o.before?Date.parse(o.before):Infinity;
+ return sessions.filter(s=>groupOf(s)===g&&s.id!==o.exclude&&Date.parse(s.startedAt)<b).sort((a,c)=>Date.parse(a.startedAt)-Date.parse(c.startedAt))
+  .map(s=>s.results.find(r=>r.moduleId===mod)).filter((r):r is ModuleResult=>!!r&&enough(r)).map(r=>metricOf(r,metric)).filter((x):x is number=>x!==null).slice(-(o.limit??20));}

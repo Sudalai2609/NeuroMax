@@ -1,4 +1,6 @@
 # Changelog
+## Polish release – scoring, benchmarks, feedback, visual refresh
+Performance tiers per task (Excellent / Good / On target / Developing / Needs attention) from accuracy at the current adaptive level; personal baselines (your mean ± 1 SD, needs 5 sessions), rank among your own sessions, personal records, clearly-labelled approximate literature ranges; rule-based feedback per task and per session (interference, switch cost, lapses, false starts, modality gap, speed-accuracy trade-off, data-quality notes); optional alertness rating + note saved with each session and exported; dashboard cards with tier, sparkline, level bar and trend; redesigned summary; glossy surfaces, frosted navigation, icons, screen fade-ins (never on stimuli, disabled under reduced-motion); seconds formatting for long times; update banner when a new version installs.
 ## Stage 8 – QA and fixes
 Browser-level QA of every mode (see QA.md). Fixes: logic-grid error counting, same-file re-import, case-clashing filename, sub-100 ms choice responses stored as anticipatory. 24 unit tests, TypeScript compile and end-to-end runs all pass.
 ## Stages 6-7 – PWA hardening, export/import, reset

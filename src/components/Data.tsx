@@ -3,7 +3,7 @@ import {allProfiles,allSessions,allTrials,bulkImport,wipeAll} from '../storage/d
 import {buildBackup,modulesCsv,planImport,sessionsCsv,trialsCsv,type ImportPlan} from '../storage/exchange';import {getPrefs,setPrefs} from '../storage/prefs';
 const day=()=>new Date().toISOString().slice(0,10);
 function download(name:string,text:string,mime:string){const u=URL.createObjectURL(new Blob([text],{type:mime})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);}
-const btn='min-h-12 px-4 rounded border border-line text-sm';
+const btn='btn';
 export function Data({onChanged}:{onChanged:()=>void}){
  const [msg,setMsg]=useState(''),[plan,setPlan]=useState<ImportPlan|null>(null),[confirm,setConfirm]=useState('');
  const run=async(f:()=>Promise<void>)=>{try{await f();}catch(e){setMsg(`Failed: ${e instanceof Error?e.message:String(e)}`);}};
@@ -22,16 +22,16 @@ export function Data({onChanged}:{onChanged:()=>void}){
  const reset=()=>run(async()=>{await wipeAll();try{localStorage.removeItem('coglab.prefs');}catch{/* ignore */}setConfirm('');setPlan(null);setMsg('All local data was permanently deleted.');onChanged();});
  return(<div className="max-w-xl space-y-4"><h2 className="font-semibold">Data</h2>
   <p className="text-xs text-muted">Everything is stored only in this browser (IndexedDB). Nothing is sent anywhere. Export regularly: clearing browser data or uninstalling deletes it.</p>
-  <section className="bg-surface border border-line rounded p-3 space-y-2"><div className="text-xs text-muted">Export</div>
+  <section className="card p-3 space-y-2"><div className="text-xs text-muted">Export</div>
    <div className="flex flex-wrap gap-2"><button className={btn} onClick={()=>void exportJson()}>Full backup (JSON)</button>
     <button className={btn} onClick={()=>void exportCsv('trials')}>Trials (CSV)</button><button className={btn} onClick={()=>void exportCsv('sessions')}>Sessions (CSV)</button><button className={btn} onClick={()=>void exportCsv('modules')}>Module summaries (CSV)</button></div></section>
-  <section className="bg-surface border border-line rounded p-3 space-y-2"><div className="text-xs text-muted">Import a JSON backup (adds only; never overwrites existing records)</div>
+  <section className="card p-3 space-y-2"><div className="text-xs text-muted">Import a JSON backup (adds only; never overwrites existing records)</div>
    <input type="file" accept="application/json,.json" className="text-sm" onChange={e=>{const f=e.target.files?.[0];e.target.value='';void pick(f);}}/>
    {plan&&<div className="text-sm space-y-1"><div className="num">New: {plan.sessions.length} sessions, {plan.trials.length} trials{plan.profiles.length?`, ${plan.profiles.length} difficulty profiles`:''}</div>
     <div className="text-xs text-muted num">Skipped: {plan.duplicates} duplicate sessions · rejected as invalid: {plan.invalidSessions} sessions, {plan.invalidTrials} trials · existing profiles kept: {plan.skippedProfiles}</div>
     <button className={btn} disabled={plan.sessions.length===0&&plan.profiles.length===0} onClick={()=>void apply()}>Import these records</button></div>}</section>
-  <section className="bg-surface border border-line rounded p-3 space-y-2"><div className="text-xs text-muted">Permanent reset</div>
+  <section className="card p-3 space-y-2"><div className="text-xs text-muted">Permanent reset</div>
    <p className="text-xs text-muted">Deletes all sessions, trials, difficulty profiles and preferences on this device. This cannot be undone. Type DELETE to enable the button.</p>
-   <input className="bg-bg border border-line rounded px-2 min-h-11 text-sm" value={confirm} onChange={e=>setConfirm(e.target.value)} placeholder="DELETE"/>
+   <input className="field" value={confirm} onChange={e=>setConfirm(e.target.value)} placeholder="DELETE"/>
    <div><button className={`${btn} text-err`} disabled={confirm!=='DELETE'} onClick={()=>void reset()}>Delete all data</button></div></section>
   {msg&&<p className="text-sm num" role="status">{msg}</p>}</div>);}

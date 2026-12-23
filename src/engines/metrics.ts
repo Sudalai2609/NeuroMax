@@ -17,7 +17,8 @@ export function moduleMetrics(id:ModuleId,ts:TrialRecord[]):Out{
   // switch cost compares matched (incongruent, correct) trials only
   const ok=v.filter(t=>t.isCorrect===true&&st(t).cond==='incongruent'),sw=rtOf(ok.filter(t=>st(t).switched===true)),rp=rtOf(ok.filter(t=>st(t).switched===false));
   const a=sw.length>=MIN_N?mean(sw):null,b=rp.length>=MIN_N?mean(rp):null;
-  Object.assign(out,{congruentAcc:acc('congruent'),incongruentAcc:acc('incongruent'),switchRt:a,repeatRt:b,switchCost:a!==null&&b!==null?a-b:null});}
+  const cr=rtOf(v.filter(t=>t.isCorrect===true&&st(t).cond==='congruent')),ir=rtOf(ok),cm=cr.length>=MIN_N?mean(cr):null,im=ir.length>=MIN_N?mean(ir):null;
+  Object.assign(out,{congruentRt:cm,incongruentRt:im,interference:cm!==null&&im!==null?im-cm:null,congruentAcc:acc('congruent'),incongruentAcc:acc('incongruent'),switchRt:a,repeatRt:b,switchCost:a!==null&&b!==null?a-b:null});}
  if(id==='nback'){const sc=v.filter(t=>t.isCorrect!==null&&t.correct!==null),hv=(x:unknown)=>x==='visual'||x==='both',ha=(x:unknown)=>x==='audio'||x==='both';
   Object.assign(out,{visualAcc:ratio(sc.filter(t=>t.response!==null&&hv(t.response)===hv(t.correct)).length,sc.length),audioAcc:ratio(sc.filter(t=>t.response!==null&&ha(t.response)===ha(t.correct)).length,sc.length)});}
  return out;}

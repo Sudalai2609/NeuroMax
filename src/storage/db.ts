@@ -1,4 +1,4 @@
-import type {TrialRecord} from '../types';
+import type {SessionRecord,TrialRecord} from '../types';
 const NAME='cognitive-lab',VER=1;
 const open=()=>new Promise<IDBDatabase>((res,rej)=>{const r=indexedDB.open(NAME,VER);
  r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('sessions',{keyPath:'id'});const t=d.createObjectStore('trials',{autoIncrement:true});t.createIndex('session','sessionId');
@@ -8,7 +8,7 @@ const open=()=>new Promise<IDBDatabase>((res,rej)=>{const r=indexedDB.open(NAME,
 const tx=async<T>(s:string,m:IDBTransactionMode,f:(o:IDBObjectStore)=>IDBRequest<T>)=>{const d=await open();
  return new Promise<T>((res,rej)=>{const t=d.transaction(s,m),q=f(t.objectStore(s));
   t.oncomplete=()=>{d.close();res(q.result);};t.onerror=()=>{d.close();rej(q.error??t.error);};t.onabort=()=>{d.close();rej(t.error);};});};
-export const putSession=(s:{id:string})=>tx('sessions','readwrite',o=>o.put(s));
+export const putSession=(s:SessionRecord)=>tx('sessions','readwrite',o=>o.put(s));
 export const allSessions=()=>tx<any[]>('sessions','readonly',o=>o.getAll());
 export const addTrial=(t:TrialRecord)=>tx('trials','readwrite',o=>o.add(t));
 export const allTrials=()=>tx<TrialRecord[]>('trials','readonly',o=>o.getAll());
