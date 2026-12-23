@@ -24,7 +24,7 @@ export function observed(trials:TrialRecord[]):Pick<SessionMeta,'modality'|'patt
  const one=<T extends string>(a:T[])=>{const s=[...new Set(a)];return s.length>1?'mixed' as const:s[0]??null;};
  const kind=(k?:InputKind)=>k==='keyboard'||k==='touch'?k:k==='mouse'||k==='pen'?'pointer' as const:null;
  const t=trials.filter(x=>x.error!=='warmup');
- return{modality:one(t.flatMap(x=>kind(x.input)??[]))??'none',pattern:one(t.flatMap(x=>{const s=(x.stimulus as {structure?:string}|null)?.structure;return s==='fresh'||s==='seen'?[s]:[];}))};}
+ return{modality:one(t.flatMap(x=>kind(x.input)??[]))??'none',pattern:one(t.flatMap((x):('fresh'|'seen')[]=>{const s=(x.stimulus as {structure?:string}|null)?.structure;return s==='fresh'||s==='seen'?[s]:[];}))};}
 /** Records from before stamping are treated as default settings. */
 export const hashOf=(s:SessionRecord,m:ModuleId)=>s.meta?.modules[m]??moduleHash(m,DEFAULTS);
 const DEFAULTS:Prefs={showKeyMapping:true,colourBlind:false,highContrast:false,skin:'sapphire',palette:'Default',signal:'Classic',taskSignal:{},corners:'hex',pattern:true,lineTags:false,reducedMotion:false,letterSet:'Classic',voice:'',rate:1.2,audioCues:false,keys:{},mirror:false,pauseMs:0,scale:1,distractionFree:false,queue:[]};
