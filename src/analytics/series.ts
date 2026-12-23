@@ -36,3 +36,6 @@ export function history(sessions:SessionRecord[],mod:ModuleId,metric:string,o:{g
  const g=o.group??'training',b=o.before?Date.parse(o.before):Infinity;
  return sessions.filter(s=>groupOf(s)===g&&s.id!==o.exclude&&Date.parse(s.startedAt)<b).sort((a,c)=>Date.parse(a.startedAt)-Date.parse(c.startedAt))
   .map(s=>s.results.find(r=>r.moduleId===mod)).filter((r):r is ModuleResult=>!!r&&enough(r)).map(r=>metricOf(r,metric)).filter((x):x is number=>x!==null).slice(-(o.limit??20));}
+/** Drops Stroop results from the other colour mode, so the two are never compared. Sessions themselves are kept. */
+export const sameStroopMode=(ss:SessionRecord[],colourBlind:boolean):SessionRecord[]=>
+ ss.map(s=>({...s,results:s.results.filter(r=>r.moduleId!=='stroop'||!!r.extra?.colourBlind===colourBlind)}));

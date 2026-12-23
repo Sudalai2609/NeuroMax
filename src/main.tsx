@@ -7,3 +7,6 @@ if('serviceWorker' in navigator){
  const had=!!navigator.serviceWorker.controller;   // an update (not the first install) -> offer a reload
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)window.dispatchEvent(new Event('coglab-update'));});
  addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js');});}
+
+import {applyContrast} from './storage/prefs';
+applyContrast();

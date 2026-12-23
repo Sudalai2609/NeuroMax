@@ -5,7 +5,7 @@ export const START_LEVEL:Record<ModuleId,number>={nback:2,stroop:1,logic:1,gonog
 export function resultFrom(moduleId:ModuleId,trials:TrialRecord[],changes:LevelChange[],start:number):ModuleResult{
  const v=trials.filter(t=>t.valid),sc=v.filter(t=>t.isCorrect!==null);
  return{moduleId,trials:trials.length,validTrials:v.length,accuracy:sc.length?sc.filter(t=>t.isCorrect).length/sc.length:null,
-  medianRt:median(v.map(t=>t.rtMs).filter((x):x is number=>x!==null)),levelChanges:changes,peakLevel:Math.max(start,...trials.map(t=>t.level)),extra:moduleMetrics(moduleId,trials)};}
+  medianRt:median(v.map(t=>t.rtMs).filter((x):x is number=>x!==null)),levelChanges:changes,peakLevel:Math.max(start,...trials.map(t=>t.level)),extra:{...moduleMetrics(moduleId,trials),...(trials.some(t=>(t.stimulus as {colourBlind?:boolean}|null)?.colourBlind)?{colourBlind:1}:{})}};}
 export type ModStat={last:ModuleResult|null;recentAcc:number|null;n:number};
 export function dashboardStats(sessions:SessionRecord[]){
  const sorted=[...sessions].sort((a,b)=>a.startedAt<b.startedAt?1:-1);
