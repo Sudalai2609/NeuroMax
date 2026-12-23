@@ -3,6 +3,9 @@ import {lastBackup} from '../storage/prefs';
 import {weakSpot} from '../analytics/insights';
 import {ROTATION} from '../engines/scheduler';import {NAMES} from '../modules/registry';import {LEVEL_MAX,enough,history} from '../analytics/series';
 import {tierOf,vsBaseline} from '../analytics/classify';import {mmss,msf,pct} from '../utilities/format';import {ClassifyInfo,LevelBar,Spark,TierChip} from './ui';
+const Hive=({sessions}:{sessions:SessionRecord[]})=>{const days=new Set(sessions.map(s=>new Date(s.startedAt).toDateString()));
+ const list=Array.from({length:35},(_,i)=>{const d=new Date();d.setDate(d.getDate()-34+i);return days.has(d.toDateString());});
+ return(<section className="card p-4 mb-4 flex items-center justify-between gap-3"><div className="hive" role="img" aria-label={`${list.filter(Boolean).length} training days in the last 35`}>{list.map((on,i)=><i key={i} className={on?'on':''}/>)}</div><div className="text-right"><div className="num text-2xl">{list.filter(Boolean).length}</div><div className="text-xs text-muted">days of last 35</div></div></section>);};
 const Cell=({k,v}:{k:string;v:string})=><div><div className="text-muted text-[11px]">{k}</div><div className="num text-sm">{v}</div></div>;
 export function Dashboard({sessions,profiles,active,onDaily,onResume}:{sessions:SessionRecord[];profiles:Record<string,DifficultyProfile>;active:any;onDaily:()=>void;onResume:()=>void}){
  const st=dashboardStats(sessions),last=[...sessions].filter(s=>s.mode!=='assessment').sort((a,b)=>Date.parse(b.startedAt)-Date.parse(a.startedAt))[0];
@@ -12,6 +15,7 @@ export function Dashboard({sessions,profiles,active,onDaily,onResume}:{sessions:
    <div><div className="text-[11px] tracking-widest text-muted">TODAY</div><div className="text-base mt-0.5">{st.today?'Daily Rotation completed':'Daily Rotation not yet completed'}</div>
     <div className="text-xs text-muted num mt-1">Total training time {mmss(st.totalMs)} · {sessions.length} sessions{last?` · last ${new Date(last.startedAt).toLocaleDateString()}`:''}</div></div>
    <div className="flex gap-2">{active&&<button className="btn" onClick={onResume}>Resume session</button>}<button className="btn btn-primary" onClick={onDaily}>Start Daily Rotation · 18:00</button></div></section>
+  <Hive sessions={sessions}/>
   {sessions.length>0&&Date.now()-lastBackup()>14*864e5&&<p className="card p-3 mb-4 text-sm" role="status">{lastBackup()?'Your last backup is over 14 days old.':'No backup recorded yet.'} Open the Data tab to save or share one.</p>}
   {(()=>{const w=weakSpot(sessions,ROTATION);return w&&<p className="card p-3 mb-4 text-sm">{NAMES[w]} is furthest below your usual. Consider a focused 5 minutes.</p>;})()}
   <div className="grid sm:grid-cols-2 gap-3">{ROTATION.map((m:ModuleId,i)=>{const s=st.perModule[m],r=s.last,h=history(sessions,m,'accuracy',{limit:12}),prof=profiles[m],lv=prof?.level??START_LEVEL[m];

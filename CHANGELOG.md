@@ -1,4 +1,7 @@
 # Changelog
+## Round 9 - hex skins
+Six glossy hex skins (Settings), hex geometry and wallpaper, 35-day training hive on the dashboard. Stimuli unchanged. Not yet built or tested in a browser.
+Next candidates: sleep/caffeine log against scores, working-memory span task, task-switching task, reminders, sound and haptics.
 ## Round 8 – harder levels and fixes
 Max levels: N-Back 12, Stroop 8, Go/No-Go 8, Rotation 8, Raven 6, Logic 5. Raven (8 choices) and Rotation choices rebuilt so majority voting gives only chance. Stroop timeouts ease difficulty; Logic rises after 2 clean solves. Unfinished sessions are saved when a new one starts; End session needs two taps; key-mapping setting works; screen wake lock; save-failure warning; Go/No-Go median RT excludes commissions; per-build service worker cache.
 Raven and Rotation scores from earlier rounds (including assessments) are not comparable with new ones.

@@ -2,7 +2,7 @@ import {useState} from 'react';
 import {CartesianGrid,Legend,Line,LineChart,ResponsiveContainer,Tooltip,XAxis,YAxis} from 'recharts';
 import type {ModuleId,SessionRecord} from '../types';import {ROTATION} from '../engines/scheduler';import {NAMES} from '../modules/registry';
 import {MIN_VALID,groupOf,rollingCompare,series,type Group,type Pt,type Range} from '../analytics/series';import {REFERENCE,records} from '../analytics/classify';import {ClassifyInfo} from './ui';
-const COL=['#38BDF8','#34D399','#F87171'];
+const COL=['rgb(var(--accent))','#34D399','#F87171'];
 const SPECIFIC:Record<ModuleId,{key:string;name:string}[]>={
  nback:[{key:'visualAcc',name:'Visual accuracy %'},{key:'audioAcc',name:'Audio accuracy %'}],
  stroop:[{key:'switchCost',name:'Switch cost (ms)'},{key:'incongruentAcc',name:'Incongruent accuracy %'}],
