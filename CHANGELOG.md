@@ -1,4 +1,6 @@
 # Changelog
+## Round 10 - AI and crawler readability
+Static content and JSON-LD in index.html, about.html, llms.txt, robots.txt, build-time sitemap.
 ## Round 9 - hex skins
 Six glossy hex skins (Settings), hex geometry and wallpaper, 35-day training hive on the dashboard. Stimuli unchanged. Not yet built or tested in a browser.
 Next candidates: sleep/caffeine log against scores, working-memory span task, task-switching task, reminders, sound and haptics.

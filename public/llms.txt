@@ -1,0 +1,24 @@
+# Cognitive Lab
+
+> Private, local-first cognitive training web app: six adaptive tasks. No account. Data stays on the device.
+
+## Tasks
+- Dual N-Back: Match the current position and spoken letter with those N steps back. Targets working memory updating. Levels up to 12. Visual and audio accuracy; N adapts per block.
+- Stroop + Flanker: Respond by ink colour or flanker rule as the rule switches. Targets interference control, task switching. Levels up to 8. Accuracy, response time, switch cost.
+- Deductive Logic: Solve grid puzzles from clues; each has one solution, no guessing. Targets deductive reasoning. Levels up to 5. Errors, solve time, solution explanation.
+- Go/No-Go + PVT: Respond to go signals, withhold on no-go, after random delays. Targets response inhibition, sustained attention. Levels up to 8. Lapses, false starts, omissions, commissions.
+- Mental Rotation: Pick the rotated version of a shape. Targets spatial transformation. Levels up to 8. Accuracy and response time.
+- Raven Matrices: Complete a rule-based pattern matrix. Targets abstract reasoning. Levels up to 6. Accuracy, response time, rule explanation.
+
+## Features
+- Sessions: Daily Rotation (18 min), Focused (5 or 10 min), Assessment (fixed difficulty).
+- Adaptive difficulty; level, peak and highest cleared are saved.
+- Analytics: response time, accuracy, difficulty, variability, errors; compared with your own baseline.
+- Data: JSON backup, CSV export, validated add-only import, full reset.
+- Offline installable PWA. Six visual skins, high contrast, colour-blind Stroop mode.
+
+## Limits and privacy
+Scores describe performance on these tasks only, not intelligence or health. Not a medical or diagnostic tool. User data is stored in IndexedDB in the visitor’s browser and is not published on any page.
+
+## Pages
+- [About](./about.html)
