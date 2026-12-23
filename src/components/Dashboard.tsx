@@ -1,5 +1,6 @@
 import type {DifficultyProfile,ModuleId,SessionRecord} from '../types';import {dashboardStats,START_LEVEL} from '../storage/stats';
 import {lastBackup} from '../storage/prefs';
+import {weakSpot} from '../analytics/insights';
 import {ROTATION} from '../engines/scheduler';import {NAMES} from '../modules/registry';import {LEVEL_MAX,enough,history} from '../analytics/series';
 import {tierOf,vsBaseline} from '../analytics/classify';import {mmss,msf,pct} from '../utilities/format';import {ClassifyInfo,LevelBar,Spark,TierChip} from './ui';
 const Cell=({k,v}:{k:string;v:string})=><div><div className="text-muted text-[11px]">{k}</div><div className="num text-sm">{v}</div></div>;
@@ -12,6 +13,7 @@ export function Dashboard({sessions,profiles,active,onDaily,onResume}:{sessions:
     <div className="text-xs text-muted num mt-1">Total training time {mmss(st.totalMs)} · {sessions.length} sessions{last?` · last ${new Date(last.startedAt).toLocaleDateString()}`:''}</div></div>
    <div className="flex gap-2">{active&&<button className="btn" onClick={onResume}>Resume session</button>}<button className="btn btn-primary" onClick={onDaily}>Start Daily Rotation · 18:00</button></div></section>
   {sessions.length>0&&Date.now()-lastBackup()>14*864e5&&<p className="card p-3 mb-4 text-sm" role="status">{lastBackup()?'Your last backup is over 14 days old.':'No backup recorded yet.'} Open the Data tab to save or share one.</p>}
+  {(()=>{const w=weakSpot(sessions,ROTATION);return w&&<p className="card p-3 mb-4 text-sm">{NAMES[w]} is furthest below your usual. Consider a focused 5 minutes.</p>;})()}
   <div className="grid sm:grid-cols-2 gap-3">{ROTATION.map((m:ModuleId,i)=>{const s=st.perModule[m],r=s.last,h=history(sessions,m,'accuracy',{limit:12}),prof=profiles[m],lv=prof?.level??START_LEVEL[m];
    const tier=r&&enough(r)?tierOf(m,r.accuracy):null,tr=vsBaseline(h.slice(0,-1),h[h.length-1]??null,true),arrow=tr.state==='above'?'▲ above your usual':tr.state==='below'?'▼ below your usual':tr.state==='within'?'● in your usual range':'';
    return(<div key={m} className="card p-3 fade-in" style={{animationDelay:`${i*35}ms`}}>

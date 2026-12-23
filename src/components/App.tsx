@@ -1,6 +1,6 @@
 import {useCallback,useEffect,useState} from 'react';import type {DifficultyProfile,SessionRecord} from '../types';
 import {allProfiles,allSessions,loadActive} from '../storage/db';import {ROTATION,SLOT_MS} from '../engines/scheduler';
-import {Dashboard} from './Dashboard';import {Train} from './Train';import {Runner,type RunSpec} from './Runner';import {Summary} from './Summary';import {Analytics} from './Analytics';import {sameStroopMode} from '../analytics/series';import {getPrefs} from '../storage/prefs';import {Data} from './Data';import {Settings} from './Settings';import {Report} from './Report';
+import {Dashboard} from './Dashboard';import {Train} from './Train';import {Runner,type RunSpec} from './Runner';import {Summary} from './Summary';import {Analytics} from './Analytics';import {sameStroopMode} from '../analytics/series';import {getPrefs} from '../storage/prefs';import {Insights} from './Insights';import {Data} from './Data';import {Settings} from './Settings';import {Report} from './Report';
 type View='dash'|'train'|'run'|'summary'|'analytics'|'data'|'settings';
 const NAV:[View,string][]=[['dash','Dashboard'],['train','Train'],['analytics','Analytics'],['data','Data'],['settings','Settings']];
 const PATH:Record<string,string>={dash:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',train:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM10 8l6 4-6 4z',analytics:'M5 20V11M12 20V4M19 20v-6',
@@ -25,7 +25,7 @@ export function App(){
      onResume={()=>run({mode:active.mode,slots:active.slots,slotMs:active.slotMs,restore:{id:active.sid,activeMs:active.activeMs,startedAt:active.startedAt,changes:active.changes??{},wall:active.wall??Date.now(),interruptions:active.interruptions??[]}})}/>}
    {view==='train'&&<Train onStart={run}/>}
    {view==='summary'&&last&&<Summary s={last} sessions={shown} onClose={()=>setView('dash')}/>}
-   {view==='analytics'&&<><Report sessions={shown}/><Analytics sessions={shown}/></>}
+   {view==='analytics'&&<><Report sessions={shown}/><Insights sessions={shown}/><Analytics sessions={shown}/></>}
    {view==='settings'&&<Settings/>}
    {view==='data'&&<Data onChanged={()=>void reload()}/>}</div></main>
   <nav className="md:hidden fixed bottom-0 inset-x-0 grid grid-cols-5 glass border-t" style={{paddingBottom:'env(safe-area-inset-bottom)',borderColor:'rgba(148,163,184,.16)'}}>{NAV.map(([v,l])=>btn(v,l))}</nav></div>);}
