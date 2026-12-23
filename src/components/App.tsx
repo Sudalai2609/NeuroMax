@@ -1,6 +1,6 @@
 import {useCallback,useEffect,useState} from 'react';import type {DifficultyProfile,SessionRecord} from '../types';
-import {allProfiles,allSessions,loadActive} from '../storage/db';import {ROTATION,SLOT_MS} from '../engines/scheduler';
-import {Dashboard} from './Dashboard';import {Train} from './Train';import {Runner,type RunSpec} from './Runner';import {Summary} from './Summary';import {Analytics} from './Analytics';import {sameStroopMode} from '../analytics/series';import {getPrefs} from '../storage/prefs';import {Insights} from './Insights';import {Data} from './Data';import {Settings} from './Settings';import {Report} from './Report';
+import {salvage} from '../storage/finalize';import {allProfiles,allSessions,loadActive} from '../storage/db';import {ROTATION,SLOT_MS} from '../engines/scheduler';
+import {Dashboard} from './Dashboard';import {Train} from './Train';import {Runner,type RunSpec} from './Runner';import {Summary} from './Summary';import {Analytics} from './Analytics';import {sameStroopMode} from '../analytics/series';import {getPrefs} from '../storage/prefs';import {Insights} from './Insights';import {History} from './History';import {Data} from './Data';import {Settings} from './Settings';import {Report} from './Report';
 type View='dash'|'train'|'run'|'summary'|'analytics'|'data'|'settings';
 const NAV:[View,string][]=[['dash','Dashboard'],['train','Train'],['analytics','Analytics'],['data','Data'],['settings','Settings']];
 const PATH:Record<string,string>={dash:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',train:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM10 8l6 4-6 4z',analytics:'M5 20V11M12 20V4M19 20v-6',
@@ -13,7 +13,8 @@ export function App(){
  const reload=useCallback(async()=>{try{setS(await allSessions());setP(Object.fromEntries((await allProfiles()).map(p=>[p.moduleId,p as DifficultyProfile])));setActive((await loadActive())??null);}catch{/* empty store */}},[]);
  useEffect(()=>{void reload();const u=()=>setUpdate(true);window.addEventListener('coglab-update',u);return()=>window.removeEventListener('coglab-update',u);},[reload]);
  const shown=sameStroopMode(sessions,getPrefs().colourBlind);
- const run=(s:RunSpec)=>{setSpec(s);setView('run');};
+ const run=async(s:RunSpec)=>{if(!s.restore){try{const a=await loadActive();if(a){await salvage(a,profiles);await reload();}}catch{/* storage unavailable */}}start(s);};
+ const start=(s:RunSpec)=>{setSpec(s);setView('run');};
  if(view==='run'&&spec)return <Runner spec={spec} profiles={profiles} onDone={r=>{setLast(r);setSpec(null);void reload();setView('summary');}}/>;
  const tab=(v:View)=>view===v||(v==='dash'&&view==='summary');
  const btn=(v:View,l:string)=><button key={v} className={`navbtn ${tab(v)?'navbtn-on':''}`} aria-current={tab(v)?'page':undefined} onClick={()=>setView(v)}><Icon v={v}/><span>{l}</span></button>;
@@ -25,7 +26,7 @@ export function App(){
      onResume={()=>run({mode:active.mode,slots:active.slots,slotMs:active.slotMs,restore:{id:active.sid,activeMs:active.activeMs,startedAt:active.startedAt,changes:active.changes??{},wall:active.wall??Date.now(),interruptions:active.interruptions??[]}})}/>}
    {view==='train'&&<Train onStart={run}/>}
    {view==='summary'&&last&&<Summary s={last} sessions={shown} onClose={()=>setView('dash')}/>}
-   {view==='analytics'&&<><Report sessions={shown}/><Insights sessions={shown}/><Analytics sessions={shown}/></>}
+   {view==='analytics'&&<><Report sessions={shown}/><Insights sessions={shown}/><History sessions={sessions}/><Analytics sessions={shown}/></>}
    {view==='settings'&&<Settings/>}
    {view==='data'&&<Data onChanged={()=>void reload()}/>}</div></main>
   <nav className="md:hidden fixed bottom-0 inset-x-0 grid grid-cols-5 glass border-t" style={{paddingBottom:'env(safe-area-inset-bottom)',borderColor:'rgba(148,163,184,.16)'}}>{NAV.map(([v,l])=>btn(v,l))}</nav></div>);}

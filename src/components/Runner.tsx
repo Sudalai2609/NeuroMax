@@ -1,9 +1,9 @@
 import {useEffect,useRef,useState} from 'react';
 import type {DifficultyProfile,LevelChange,Mode,ModuleId,SessionRecord,TrialRecord} from '../types';
-import {Scheduler} from '../engines/scheduler';import {deviceInfo,stamp} from '../engines/timing';
+import {Scheduler} from '../engines/scheduler';import {stamp} from '../engines/timing';
 import {hiddenDuring} from '../engines/visibility';import {inputAt} from '../engines/input';
-import {addTrial,clearActive,putProfile,putSession,saveActive,trialsFor} from '../storage/db';
-import {ASSESSMENT_LEVEL,resultFrom,START_LEVEL,updateProfile} from '../storage/stats';
+import {addTrial,saveActive,trialsFor} from '../storage/db';import {saveSession} from '../storage/finalize';
+import {ASSESSMENT_LEVEL,START_LEVEL} from '../storage/stats';
 import {NAMES,VIEWS} from '../modules/registry';import {mmss} from '../utilities/format';
 export interface RunSpec{mode:Mode;slots:ModuleId[];slotMs:number;restore?:{id:string;activeMs:number;startedAt:string;changes:Record<string,LevelChange[]>;wall:number;interruptions:{at:number;ms:number}[]}}
 export function Runner({spec,profiles,onDone}:{spec:RunSpec;profiles:Record<string,DifficultyProfile>;onDone:(r:SessionRecord)=>void}){
@@ -28,12 +28,15 @@ export function Runner({spec,profiles,onDone}:{spec:RunSpec;profiles:Record<stri
  const snap=()=>saveActive({id:'current',sid:id,mode:spec.mode,slots:spec.slots,slotMs:spec.slotMs,activeMs:sched.elapsed(),startedAt,changes:changes.current,wall:Date.now(),interruptions:sched.interruptions}).catch(()=>{});
  const finish=(completed:boolean)=>{if(ended.current)return;ended.current=true;sched.pause();
   void loaded.current!.then(async()=>{
-   const results=[...new Set(spec.slots)].map(m=>resultFrom(m,trials.current.filter(t=>t.moduleId===m),changes.current[m]??[],base(m)));
-   const rec:SessionRecord={id,mode:spec.mode,startedAt,slots:spec.slots,slotMs:spec.slotMs,activeMs:sched.elapsed(),completed,interruptions:sched.interruptions,results,device:deviceInfo()};
-   try{await putSession(rec);
-    if(adaptive)for(const r of results)if(r.validTrials>0)await putProfile(updateProfile(profiles[r.moduleId],r,id,new Date().toISOString(),START_LEVEL[r.moduleId]));
-    await clearActive();}catch{/* storage failure: still show summary */}
+   const {rec,saved}=await saveSession({id,mode:spec.mode,startedAt,slots:spec.slots,slotMs:spec.slotMs,activeMs:sched.elapsed(),completed,interruptions:sched.interruptions},trials.current,changes.current,profiles);
+   if(!saved)window.alert('This session could not be saved.');
    onDone(rec);});};
+ const [armed,setArmed]=useState(false);
+ useEffect(()=>{if(!armed)return;const h=setTimeout(()=>setArmed(false),3000);return()=>clearTimeout(h);},[armed]);
+ useEffect(()=>{let lock:{release():Promise<void>}|null=null,off=false;
+  const get=async()=>{try{const l=await (navigator as any).wakeLock?.request('screen');if(off)void l?.release();else lock=l??null;}catch{/* not available */}};
+  const vis=()=>{if(!document.hidden)void get();};void get();document.addEventListener('visibilitychange',vis);
+  return()=>{off=true;document.removeEventListener('visibilitychange',vis);void lock?.release().catch(()=>{});};},[]);
  useEffect(()=>{sched.start();
   const vis=()=>{if(document.hidden){sched.pause();void snap();}else sched.resume();};
   document.addEventListener('visibilitychange',vis);let n=0;
@@ -48,4 +51,4 @@ export function Runner({spec,profiles,onDone}:{spec:RunSpec;profiles:Record<stri
   <div className="progress my-2"><i style={{width:`${Math.min(100,sched.elapsed()/sched.total*100)}%`}}/></div>
   <div className="flex-1 min-h-0">{View?<View key={i} sessionId={id} level={startLevel(m)} adaptive={adaptive} onTrial={onTrial} onLevel={c=>{(changes.current[m]??=[]).push(c);}}/>
    :<p className="text-muted text-sm mt-8">This module is not implemented in this build.</p>}</div>
-  <button className="btn btn-ghost self-end" onClick={()=>finish(false)}>End session</button></div>);}
+  <button className="btn btn-ghost self-end" onClick={()=>armed?finish(false):setArmed(true)}>{armed?'Tap again to end':'End session'}</button></div>);}

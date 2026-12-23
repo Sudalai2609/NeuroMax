@@ -9,9 +9,9 @@ const SYM:Record<Color,string>={red:'●',blue:'▲',green:'■',yellow:'◆'};
 const F=(f:Flank,i:number)=><span key={i} className="text-2xl opacity-80" style={{color:f.ink?HEX[f.ink]:GRAY}}>{f.t}</span>;
 export function Stroop({sessionId,level,adaptive,onTrial,onLevel}:ModuleViewProps){
  const cb=useRef(getPrefs().colourBlind).current;
- const L0=Math.min(5,Math.max(1,level));
+ const L0=Math.min(8,Math.max(1,level));
  const [tr,setTr]=useState<STrial|null>(null),[rule,setRule]=useState<'ink'|'word'|null>(null);
- const st=useRef<Staircase|null>(null);if(!st.current)st.current=new Staircase({min:1,max:5,start:L0});
+ const st=useRef<Staircase|null>(null);if(!st.current)st.current=new Staircase({min:1,max:8,start:L0});
  const R=useRef({s:initState(),rng:seeded((Math.random()*2**32)>>>0),trial:0,cur:null as Cur|null,timers:[] as number[],dead:false});
  const ansRef=useRef<(c:Color)=>void>(()=>{});
  useEffect(()=>{
@@ -22,10 +22,10 @@ export function Stroop({sessionId,level,adaptive,onTrial,onLevel}:ModuleViewProp
   const present=()=>{if(S.dead)return;const L=adaptive?st.current!.level:L0,{trial,state}=nextTrial(S.s,L,S.rng);S.s=state;
    const c:Cur={t:trial,L,dl:cfgFor(L).windowMs,onset:0};S.cur=c;setTr(trial);setRule(trial.rule);
    requestAnimationFrame(()=>{if(S.dead||S.cur!==c)return;c.onset=stamp();
-    later(()=>{if(S.cur!==c)return;S.cur=null;log(c,null,null,false,'omission');setTr(null);later(present,400);},c.dl);});};
+    later(()=>{if(S.cur!==c)return;S.cur=null;log(c,null,null,false,'omission');setTr(null);if(adaptive){const ch=st.current!.record(false);if(ch)onLevel(ch);}later(present,400);},c.dl);});};
   ansRef.current=(col)=>{const t=stamp();const c=S.cur;if(!c||c.onset===0)return;S.cur=null;
    const rt=t-c.onset,ok=col===c.t.answer;log(c,col,rt,ok,ok?'none':'commission');setTr(null);
-   if(adaptive){const ch=st.current!.record(ok);if(ch)onLevel(ch);}   // omissions are not fed to the staircase
+   if(adaptive){const ch=st.current!.record(ok);if(ch)onLevel(ch);}
    later(present,400);};
   const key=(e:KeyboardEvent)=>{const c=KEY_TO_COLOR[e.key.toLowerCase()];if(c&&!e.repeat)ansRef.current(c);};
   document.addEventListener('keydown',key);present();
@@ -37,4 +37,4 @@ export function Stroop({sessionId,level,adaptive,onTrial,onLevel}:ModuleViewProp
   <div className="text-xs px-2 py-1 border border-line rounded num">{rule===null?'—':rule==='ink'?'MATCH INK COLOR':'MATCH WORD MEANING'}</div>
   <div className="h-24 flex items-center gap-3">{tr&&<>{tr.flank.slice(0,2).map(F)}
    <span className="text-5xl font-bold" style={{color:tr.ink?HEX[tr.ink]:GRAY}}>{cb&&tr.ink?SYM[tr.ink]+' ':''}{tr.word?tr.word.toUpperCase():'XXXX'}</span>{tr.flank.slice(2).map(F)}</>}</div>
-  <div className="grid grid-cols-4 gap-2 w-full max-w-md">{COLORS.map(c=><button key={c} style={{background:HEX[c]}} className="min-h-16 rounded text-bg font-semibold text-sm" onPointerDown={()=>ansRef.current(c)}>{COLOR_KEY[c]}<br/>{cb?SYM[c]+' ':''}{c}</button>)}</div></div>);}
+  <div className="grid grid-cols-4 gap-2 w-full max-w-md">{COLORS.map(c=><button key={c} style={{background:HEX[c]}} className="min-h-16 rounded text-bg font-semibold text-sm" onPointerDown={()=>ansRef.current(c)}><span className="kbd">{COLOR_KEY[c]}<br/></span>{cb?SYM[c]+' ':''}{c}</button>)}</div></div>);}

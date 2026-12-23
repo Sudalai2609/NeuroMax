@@ -1,4 +1,7 @@
 # Changelog
+## Round 8 – harder levels and fixes
+Max levels: N-Back 12, Stroop 8, Go/No-Go 8, Rotation 8, Raven 6, Logic 5. Raven (8 choices) and Rotation choices rebuilt so majority voting gives only chance. Stroop timeouts ease difficulty; Logic rises after 2 clean solves. Unfinished sessions are saved when a new one starts; End session needs two taps; key-mapping setting works; screen wake lock; save-failure warning; Go/No-Go median RT excludes commissions; per-build service worker cache.
+Raven and Rotation scores from earlier rounds (including assessments) are not comparable with new ones.
 ## Polish release – scoring, benchmarks, feedback, visual refresh
 Performance tiers per task (Excellent / Good / On target / Developing / Needs attention) from accuracy at the current adaptive level; personal baselines (your mean ± 1 SD, needs 5 sessions), rank among your own sessions, personal records, clearly-labelled approximate literature ranges; rule-based feedback per task and per session (interference, switch cost, lapses, false starts, modality gap, speed-accuracy trade-off, data-quality notes); optional alertness rating + note saved with each session and exported; dashboard cards with tier, sparkline, level bar and trend; redesigned summary; glossy surfaces, frosted navigation, icons, screen fade-ins (never on stimuli, disabled under reduced-motion); seconds formatting for long times; update banner when a new version installs.
 ## Stage 8 – QA and fixes

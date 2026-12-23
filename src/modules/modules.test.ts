@@ -17,7 +17,7 @@ describe('nback',()=>{
 });
 describe('rotation',()=>{
  it('every trial has exactly one correct, unique, connected choice',()=>{
-  for(let l=1;l<=5;l++)for(let seed=1;seed<=30;seed++){
+  for(let l=1;l<=8;l++)for(let seed=1;seed<=30;seed++){
    const t=generateTrial(l,seed);expect(t.choices).toHaveLength(4);
    expect(new Set(t.choices.map(key)).size).toBe(4);
    expect(t.choices.filter(c=>key(c)===key(apply(t.original,t.tf)))).toHaveLength(1);

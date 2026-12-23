@@ -26,4 +26,4 @@ export function scoreBlock(ts:NTrial[],rs:(Expect|null)[]){
  ts.forEach((t,i)=>{if(!t.expect)return;n++;const r=rs[i]??null;if(r===t.expect)c++;
   if(r!==null&&hasV(r)===hasV(t.expect))v++;if(r!==null&&hasA(r)===hasA(t.expect))a++;});
  return{n,combined:n?c/n:0,visual:n?v/n:0,audio:n?a/n:0};}
-export const nextLevel=(n:number,acc:number)=>acc>=0.8?Math.min(8,n+1):acc<0.5?Math.max(1,n-1):n;
+export const nextLevel=(n:number,acc:number)=>acc>=0.8?Math.min(12,n+1):acc<0.5?Math.max(1,n-1):n;

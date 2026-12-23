@@ -9,10 +9,10 @@ export interface Flank{t:string;ink:Color|null}
 /** switched: null for the very first trial, else whether the rule changed since the previous trial. */
 export interface STrial{rule:Rule;word:Color|null;ink:Color|null;cond:Cond;switched:boolean|null;answer:Color;flank:Flank[]}
 export interface SState{rule:Rule;left:number;n:number}
-const clamp=(l:number)=>Math.min(5,Math.max(1,Math.round(l)));
+const clamp=(l:number)=>Math.min(8,Math.max(1,Math.round(l)));
 /** Level changes: response window, flanker complexity (none -> arrows -> conflicting words), and switch frequency. */
 export const cfgFor=(l:number)=>{const L=clamp(l);
- return{windowMs:[3000,2500,2000,1700,1400][L-1]!,flank:(L>=3?'words':L>=2?'arrows':'none') as 'none'|'arrows'|'words',runMin:L>=3?3:4,runMax:L>=5?4:5};};
+ return{windowMs:[3000,2500,2000,1700,1400,1200,1050,900][L-1]!,flank:(L>=3?'words':L>=2?'arrows':'none') as 'none'|'arrows'|'words',runMin:L>=7?2:L>=3?3:4,runMax:L>=7?3:L>=5?4:5};};
 export const initState=():SState=>({rule:'ink',left:0,n:0});
 const other=(r:Rng,x:Color)=>{let v:Color;do{v=pick(r,COLORS);}while(v===x);return v;};
 export function nextTrial(s:SState,level:number,r:Rng):{trial:STrial;state:SState}{

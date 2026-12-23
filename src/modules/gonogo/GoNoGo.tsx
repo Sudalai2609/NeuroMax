@@ -1,12 +1,12 @@
 import {useEffect,useRef,useState} from 'react';
 import type {ErrorClass,ModuleViewProps} from '../../types';
 import {median,stamp} from '../../engines/timing';import {randInt} from '../../utilities/rng';
-/** Response deadline per level: 1100 ms (L1) .. 700 ms (L5). Kept wide so ordinary vigilance is still measured. */
-export const deadlineFor=(l:number)=>1200-100*l;
+/** Response deadline per level. */
+export const deadlineFor=(l:number)=>[1100,1000,900,800,700,620,550,500][l-1]!;
 type Kind='go'|'nogo';
 interface Cur{kind:Kind|null;isi:number;dl:number;onset:number}
 export function GoNoGo({sessionId,level,adaptive,onTrial,onLevel}:ModuleViewProps){
- const L0=Math.min(5,Math.max(1,level));
+ const L0=Math.min(8,Math.max(1,level));
  const [stim,setStim]=useState<Kind|null>(null);
  const R=useRef({lvl:L0,trial:0,cur:null as Cur|null,lastEnd:-1e9,timers:[] as number[],dead:false,win:[] as {ok:boolean;rt:number|null}[],fs:0});
  const pressRef=useRef<()=>void>(()=>{});
@@ -20,7 +20,7 @@ export function GoNoGo({sessionId,level,adaptive,onTrial,onLevel}:ModuleViewProp
    * step down if accuracy<70% or median RT>85% of the deadline. One level at a time; omissions are excluded. */
   const evalWin=()=>{const w=S.win,fs=S.fs;S.win=[];S.fs=0;const acc=w.filter(x=>x.ok).length/w.length,m=median(w.filter(x=>x.rt!==null).map(x=>x.rt as number)),dl=deadlineFor(S.lvl);
    let to=S.lvl,why='';const a=Math.round(acc*100),r=m===null?'n/a':`${Math.round(m)} ms`;
-   if(acc>=0.9&&m!==null&&m<=0.55*dl&&fs<3&&S.lvl<5){to=S.lvl+1;why=`accuracy ${a}%, median RT ${r}, ${fs} false starts`;}
+   if(acc>=0.9&&m!==null&&m<=0.55*dl&&fs<3&&S.lvl<8){to=S.lvl+1;why=`accuracy ${a}%, median RT ${r}, ${fs} false starts`;}
    else if((acc<0.7||(m!==null&&m>0.85*dl))&&S.lvl>1){to=S.lvl-1;why=`accuracy ${a}%, median RT ${r}`;}
    if(to!==S.lvl){const ch={atTrial:S.trial,from:S.lvl,to,reason:why};S.lvl=to;onLevel(ch);}};
   const finish=(respT:number|null)=>{const c=S.cur;if(!c)return;S.cur=null;S.lastEnd=stamp();S.timers.forEach(clearTimeout);S.timers=[];setStim(null);
@@ -49,5 +49,5 @@ export function GoNoGo({sessionId,level,adaptive,onTrial,onLevel}:ModuleViewProp
    <span className="absolute text-muted text-3xl" style={{opacity:stim?0:1}}>+</span>
    {stim==='go'&&<div className="w-24 h-24 rounded-full bg-ok"/>}
    {stim==='nogo'&&<div className="w-24 h-24 rounded-full border-8 border-ok"/>}</div>
-  <button className="btn mt-6 w-full max-w-sm text-lg" style={{minHeight:96}} onPointerDown={()=>pressRef.current()}>RESPOND (Space)</button>
+  <button className="btn mt-6 w-full max-w-sm text-lg" style={{minHeight:96}} onPointerDown={()=>pressRef.current()}>RESPOND<span className="kbd"> (Space)</span></button>
   <p className="text-xs text-muted mt-3">Solid circle: respond. Hollow ring: withhold.</p></div>);}

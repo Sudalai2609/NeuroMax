@@ -3,7 +3,7 @@ import {mulberry32,pick,randInt,shuffle,type Rng} from '../../utilities/rng';
 export interface Ref{c:number;i:number}
 export type Clue={t:'pair';a:Ref;b:Ref}|{t:'not';a:Ref;b:Ref}|{t:'neither';a:Ref;b:Ref;c:Ref}|{t:'if';a:Ref;b:Ref;c:Ref;d:Ref};
 export interface Puzzle{seed:number;n:number;cats:number;catNames:string[];names:string[][];clues:Clue[];solution:number[][]}
-export const SIZES:[number,number][]=[[3,3],[4,3],[5,4]]; // [entities, categories] for levels 1..3
+export const SIZES:[number,number][]=[[3,3],[4,3],[5,4],[6,3],[6,4]]; // [entities, categories] for levels 1..5
 const CATS:[string,string[]][]=[['Person',['Ana','Ben','Cai','Dee','Eli','Fay']],['Pet',['Cat','Dog','Owl','Fox','Hen','Eel']],['Drink',['Tea','Milk','Juice','Cocoa','Soda','Water']],['Sport',['Chess','Golf','Judo','Polo','Darts','Rowing']]];
 const refsOf=(cl:Clue):Ref[]=>cl.t==='pair'||cl.t==='not'?[cl.a,cl.b]:cl.t==='neither'?[cl.a,cl.b,cl.c]:[cl.a,cl.b,cl.c,cl.d];
 export const holds=(cl:Clue,v:(r:Ref)=>number):boolean=>cl.t==='pair'?v(cl.a)===v(cl.b):cl.t==='not'?v(cl.a)!==v(cl.b):cl.t==='neither'?v(cl.a)!==v(cl.c)&&v(cl.b)!==v(cl.c):v(cl.a)!==v(cl.b)||v(cl.c)!==v(cl.d);
@@ -47,7 +47,7 @@ function randomClue(r:Rng,sol:number[][],n:number,cats:number):Clue|null{
  return null;}
 /** Reverse generation: hidden solution -> true clues -> add until propagation solves it -> drop redundant clues. */
 export function generatePuzzle(level:number,seed:number):Puzzle{
- const [n,cats]=SIZES[Math.min(3,Math.max(1,level))-1]!;
+ const [n,cats]=SIZES[Math.min(5,Math.max(1,level))-1]!;
  for(let at=0;at<60;at++){const r=mulberry32(seed+at*104729);
   const idn=Array.from({length:n},(_,i)=>i),solution=[idn,...Array.from({length:cats-1},()=>shuffle(r,idn))];
   let clues:Clue[]=[],ok=false;

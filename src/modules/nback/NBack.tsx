@@ -42,6 +42,6 @@ export function NBack({sessionId,level,adaptive,onTrial,onLevel}:ModuleViewProps
  return(<div className="h-full flex flex-col items-center justify-center gap-4 select-none">
   <div className="text-xs text-muted num">N = {R.current.n}</div>
   <div className="grid grid-cols-3 gap-1">{Array.from({length:9},(_,i)=><div key={i} className={`w-16 h-16 sm:w-20 sm:h-20 rounded-sm border border-line flex items-center justify-center text-2xl ${lit===i?'bg-accent text-bg':'bg-surface'}`}>{lit===i?txt:''}</div>)}</div>
-  <div className="grid grid-cols-2 gap-2 w-full max-w-sm">{BTN.map(([e,l,k])=><button key={e} className={`min-h-14 rounded border text-sm ${sel===e?'border-accent text-accent':'border-line'}`} onPointerDown={()=>answer(e)}>{l} <span className="text-muted">({k})</span></button>)}</div>
+  <div className="grid grid-cols-2 gap-2 w-full max-w-sm">{BTN.map(([e,l,k])=><button key={e} className={`min-h-14 rounded border text-sm ${sel===e?'border-accent text-accent':'border-line'}`} onPointerDown={()=>answer(e)}>{l} <span className="kbd text-muted">({k})</span></button>)}</div>
   <p className="text-xs text-muted text-center min-h-8 num">{msg||'Respond to each trial: does the square and/or letter match N trials back?'}</p>
   {!speechOk&&<p className="text-xs text-err">Speech synthesis unavailable: letters are shown visually.</p>}</div>);}

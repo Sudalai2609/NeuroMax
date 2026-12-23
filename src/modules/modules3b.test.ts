@@ -15,12 +15,12 @@ describe('stroop',()=>{
 });
 describe('logic puzzles',()=>{
  it('are verified, consistent with the hidden solution, and unique (brute force for small sizes)',()=>{
-  for(let l=1;l<=3;l++)for(let seed=1;seed<=12;seed++){const p=generatePuzzle(l,seed);
+  for(let l=1;l<=5;l++)for(let seed=1;seed<=12;seed++){const p=generatePuzzle(l,seed);
    expect(verifyPuzzle(p)).toBe(true);expect(p.clues.every(c=>holds(c,x=>p.solution[x.c]![x.i]!))).toBe(true);
    if(l<=2)expect(bruteCount(p,2)).toBe(1);}});
 });
 describe('raven',()=>{
  it('has one provably correct choice and the requested number of active rules',()=>{
-  for(let l=1;l<=3;l++)for(let seed=1;seed<=60;seed++){const p=genRaven(l,seed);
+  for(let l=1;l<=6;l++)for(let seed=1;seed<=60;seed++){const p=genRaven(l,seed);
    expect(verify(p)).toBe(true);expect(ATTRS.filter(a=>p.rules[a].kind!=='const')).toHaveLength(l);}});
 });

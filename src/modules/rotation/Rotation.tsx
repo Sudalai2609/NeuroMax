@@ -6,9 +6,9 @@ const Mini=({g,px}:{g:Grid;px:number})=>(<div className="grid border border-line
  {g.flatMap((r,y)=>r.map((c,x)=><div key={`${y}-${x}`} style={{width:px,height:px}} className={c?'bg-accent':'bg-surface'}/>))}</div>);
 interface Cur{t:RotTrial;L:number;onset:number}
 export function Rotation({sessionId,level,adaptive,onTrial,onLevel}:ModuleViewProps){
- const L0=Math.min(5,Math.max(1,level));
+ const L0=Math.min(8,Math.max(1,level));
  const [phase,setPhase]=useState<'encode'|'answer'|'fb'>('encode'),[view,setView]=useState<RotTrial|null>(null),[sel,setSel]=useState<number|null>(null);
- const st=useRef<Staircase|null>(null);if(!st.current)st.current=new Staircase({min:1,max:5,start:L0});
+ const st=useRef<Staircase|null>(null);if(!st.current)st.current=new Staircase({min:1,max:8,start:L0});
  const R=useRef({trial:0,cur:null as Cur|null,timers:[] as number[],dead:false});
  const chooseRef=useRef<(i:number)=>void>(()=>{});
  useEffect(()=>{

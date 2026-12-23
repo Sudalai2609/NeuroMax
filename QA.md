@@ -29,4 +29,4 @@ Screenshots of dashboard, summary, analytics, training setup and a running task 
 - Spoken letters in Dual N-Back (speech synthesis); Android Chrome's install prompt; real touch latency and timing precision.
 - A trial in flight at the moment of a page refresh is not recorded.
 - A module's own staircase can still be nudged once by a trial the runner later invalidates (hidden tab).
-- Raven: Boolean AND/XOR/subtraction overlay rules and size scaling are not implemented; Logic grid shows the first category against each other category only.
+- Round 8: logic-level tests run through a test shim (not Vitest); no full type check, build or on-screen run.
