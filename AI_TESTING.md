@@ -20,3 +20,5 @@
 **Also:** `python3 e2e/full.py` runs timed sessions, input and offline checks.
 
 **Limits:** seeds fix content, not timing. Adaptive rules and export/import are covered by unit tests only, not in the browser. No automated Logic solver. Labels and announcements outside the tasks are not fully audited.
+
+**Console (for agents that cannot run JavaScript):** a person opens `/ai-test.html`, presses Run tests, downloads the JSON and uploads it to the AI.

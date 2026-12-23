@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Test Console</title>
+<style>:root{color-scheme:light dark}body{font:16px system-ui;margin:16px}button,a{font:inherit;min-height:44px;margin-right:8px}iframe{width:100%;height:640px;border:1px solid gray}pre{white-space:pre-wrap}</style>
+<main><h1>Sandbox test console</h1><p>Runs six 30-second sandbox sessions (about 4 minutes). Keep this tab visible. Real history is not used.</p>
+<label>Seed <input id="seed" type="number" value="7"></label> <button id="run" data-testid="console-run">Run tests</button><a id="dl" data-testid="console-download" hidden>Download JSON report</a>
+<pre id="log" role="status"></pre><iframe id="app" title="Sandbox app"></iframe></main>
+<script>
+const $=id=>document.getElementById(id),app=$('app'),wait=ms=>new Promise(r=>setTimeout(r,ms));
+const until=async(f,ms,step=200)=>{const end=Date.now()+ms;while(Date.now()<end){try{const v=f();if(v)return v;}catch{}await wait(step);}throw new Error('Timed out');};
+const load=async seed=>{app.src='about:blank';await wait(200);app.src='./?aitest=1&seed='+seed;return until(()=>app.contentWindow.CognitiveLab,20000);};
+$('run').onclick=async()=>{
+ $('run').disabled=true;$('dl').hidden=true;$('log').textContent='';
+ const seed=Number($('seed').value),report={sandbox:true,seed,startedAt:new Date().toISOString(),userAgent:navigator.userAgent,scenarios:[]};
+ const add=(name,pass,detail)=>{report.scenarios.push({name,pass,detail});$('log').textContent+=(pass?'PASS ':'FAIL ')+name+'\n';};
+ for(const m of ['nback','stroop','logic','gonogo','rotation','raven'])try{
+  const api=await load(seed),before=(await api.getReport()).sessions.map(s=>s.id);
+  api.startSession(m,{minutes:0.5});await until(()=>api.getState().active,5000);
+  let sample=null,invalid=null;
+  await until(()=>{const s=api.getState();if(!s.active)return true;
+   const r=s.responses.filter(x=>!x.disabled);if(r.length){sample??=s;invalid??=api.submit('invalid-id');
+    api.submit((r.find(x=>/^next/i.test(x.id))||r[Math.floor(Math.random()*r.length)]).id);}},60000);
+  await wait(1000);
+  const all=await api.getReport(),session=all.sessions.find(s=>!before.includes(s.id)),trials=all.trials.filter(t=>t.sessionId===session?.id);
+  add(m+': completes',!!session,{session,sampleState:sample});
+  add(m+': rejects invalid response',invalid?.accepted===false,invalid);
+  add(m+': has scored trials',trials.some(t=>t.isCorrect!==null),{trials});
+ }catch(e){add(m,false,String(e));}
+ report.finishedAt=new Date().toISOString();
+ report.passed=report.scenarios.filter(s=>s.pass).length;report.total=report.scenarios.length;
+ report.notCovered=['adaptive difficulty','export/import','duplicate detection','offline','session recovery','keyboard and touch','solving Logic puzzles'];
+ $('log').textContent+=report.passed+'/'+report.total+' passed';
+ $('dl').href=URL.createObjectURL(new Blob([JSON.stringify(report,null,1)],{type:'application/json'}));
+ $('dl').download='cognitive-lab-test-report.json';$('dl').hidden=false;$('run').disabled=false;};
+</script></html>
