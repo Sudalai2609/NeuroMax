@@ -1,14 +1,14 @@
 import {useEffect,useRef,useState} from 'react';
 import type {ModuleViewProps} from '../../types';
-import {stamp} from '../../engines/timing';import {Staircase} from '../../engines/staircase';
+import {stamp} from '../../engines/timing';import {Adaptive} from '../../engines/adaptive';
 import {cfgFor,generateTrial,TF_LABEL,type Grid,type RotTrial} from './logic';
 const Mini=({g,px}:{g:Grid;px:number})=>(<div className="grid border border-line" style={{gridTemplateColumns:`repeat(${g.length},${px}px)`}}>
  {g.flatMap((r,y)=>r.map((c,x)=><div key={`${y}-${x}`} style={{width:px,height:px,background:c?'var(--stim-shape,rgb(var(--accent)))':undefined}} className={c?'':'bg-surface'}/>))}</div>);
 interface Cur{t:RotTrial;L:number;onset:number}
 export function Rotation({sessionId,level,adaptive,onTrial,onLevel}:ModuleViewProps){
- const L0=Math.min(8,Math.max(1,level));
+ const L0=Math.min(12,Math.max(1,level));
  const [phase,setPhase]=useState<'encode'|'answer'|'fb'>('encode'),[view,setView]=useState<RotTrial|null>(null),[sel,setSel]=useState<number|null>(null);
- const st=useRef<Staircase|null>(null);if(!st.current)st.current=new Staircase({min:1,max:8,start:L0});
+ const st=useRef<Adaptive|null>(null);if(!st.current)st.current=new Adaptive(L0,12);
  const R=useRef({trial:0,cur:null as Cur|null,timers:[] as number[],dead:false});
  const chooseRef=useRef<(i:number)=>void>(()=>{});
  useEffect(()=>{
@@ -22,7 +22,7 @@ export function Rotation({sessionId,level,adaptive,onTrial,onLevel}:ModuleViewPr
    const ok=i===c.t.answer;
    onTrial({sessionId,moduleId:'rotation',trial:++S.trial,level:c.L,stimulus:stim(c),correct:c.t.answer,response:i,isCorrect:ok,onsetMs:c.onset,responseMs:t,rtMs:t-c.onset,valid:true,error:ok?'none':'wrong'});
    setSel(i);setPhase('fb');
-   if(adaptive){const ch=st.current!.record(ok);if(ch)onLevel(ch);}
+   if(adaptive){const ch=st.current!.record({ok,rt:t-c.onset});if(ch)onLevel(ch);}
    later(next,450);};
   const key=(e:KeyboardEvent)=>{const n=Number(e.key);if(n>=1&&n<=4&&!e.repeat)chooseRef.current(n-1);};
   document.addEventListener('keydown',key);next();

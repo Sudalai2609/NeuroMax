@@ -36,26 +36,26 @@ export function consistent(attr:Attr,v:number[][]):number[]{
   if(ok(0)&&ok(1)){const p=row(2)[0]!+s*row(2)[1]!;if(inDom(p))out.add(p);}}
  return [...out];}
 /** 8 choices: every combination of correct/wrong on 3 attributes, so each value appears equally often and majority voting reveals nothing. */
-function makeChoices(r:Rng,g:Cell[][],rules:Record<Attr,Rule>):Cell[]{
+function makeChoices(r:Rng,g:Cell[][],rules:Record<Attr,Rule>,n:number):Cell[]{
  const c=g[2]![2]!,active=shuffle(r,ATTRS.filter(a=>rules[a].kind!=='const')),rest=shuffle(r,ATTRS.filter(a=>rules[a].kind==='const'&&a!=='mask'));
  let out:Cell[]=[c];
- for(const a of [...active,...rest].slice(0,3)){const d=DOM[a];
+ for(const a of [...active,...rest].slice(0,n)){const d=DOM[a];
   const near=[g[2]![1]![a],g[1]![2]![a],g[2]![0]![a]].filter(x=>x!==c[a]);
   const all=Array.from({length:d.m},(_,i)=>d.lo+i).filter(x=>x!==c[a]);
   const w=pick(r,near.length?near:all);out=[...out,...out.map(x=>({...x,[a]:w}))];}
  return out;}
-export function generatePuzzle(level:number,seed:number):RavenPuzzle{const L=Math.min(6,Math.max(1,level));
- for(let at=0;at<4000;at++){const r=mulberry32(seed+at*15485863),act=shuffle(r,ATTRS.filter(a=>L>1||a!=='mask')).slice(0,L);
+export function generatePuzzle(level:number,seed:number):RavenPuzzle{const L=Math.min(8,Math.max(1,level));
+ for(let at=0;at<4000;at++){const r=mulberry32(seed+at*15485863),act=shuffle(r,ATTRS.filter(a=>L>1||a!=='mask')).slice(0,Math.min(6,L));
   const rules={} as Record<Attr,Rule>,vals={} as Record<Attr,number[][]>;
-  for(const a of ATTRS){rules[a]=act.includes(a)?pickRule(r,a):{kind:'const'};vals[a]=genAttr(r,a,rules[a]);}
+  for(const a of ATTRS){rules[a]=act.includes(a)?(L>=8&&a==='count'?{kind:pick(r,['add','sub'] as const)}:L>=8&&a==='mask'?{kind:pick(r,['xor','minus'] as const)}:pickRule(r,a)):{kind:'const'};vals[a]=genAttr(r,a,rules[a]);}
   if(!ATTRS.every(a=>{const s=consistent(a,vals[a]);return s.length===1&&s[0]===vals[a][2]![2];}))continue;
   const grid=[0,1,2].map(row=>[0,1,2].map(c=>({shape:vals.shape[row]![c]!,fill:vals.fill[row]![c]!,rot:vals.rot[row]![c]!,count:vals.count[row]![c]!,size:vals.size[row]![c]!,mask:vals.mask[row]![c]!})));
-  const correct=grid[2]![2]!,choices=shuffle(r,makeChoices(r,grid,rules));
+  const correct=grid[2]![2]!,choices=shuffle(r,makeChoices(r,grid,rules,L>=7?4:3));
   return{seed,level:L,rules,grid,choices,answer:choices.findIndex(x=>ck(x)===ck(correct))};}
  throw new Error('raven generation failed');}
 export function verify(p:RavenPuzzle):boolean{
  const sets=ATTRS.map(a=>consistent(a,p.grid.map(row=>row.map(x=>x[a])))),okSet=(x:Cell)=>ATTRS.every((a,i)=>sets[i]!.includes(x[a]));
- return sets.every(s=>s.length===1)&&p.choices.length===8&&new Set(p.choices.map(ck)).size===8&&p.choices.filter(okSet).length===1&&ck(p.choices[p.answer]!)===ck(p.grid[2]![2]!)&&okSet(p.choices[p.answer]!);}
+ return sets.every(s=>s.length===1)&&p.choices.length===(p.level>=7?16:8)&&new Set(p.choices.map(ck)).size===p.choices.length&&p.choices.filter(okSet).length===1&&ck(p.choices[p.answer]!)===ck(p.grid[2]![2]!)&&okSet(p.choices[p.answer]!);}
 const NAME:Record<Attr,string>={shape:'Shape',fill:'Fill',rot:'Rotation',count:'Count',size:'Size',mask:'Lines'};
 export function ruleText(a:Attr,rule:Rule):string{
  if(rule.kind==='const')return `${NAME[a]} is the same in every cell.`;

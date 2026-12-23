@@ -1,3 +1,4 @@
+import {MAX} from '../engines/levels';
 import type {ModuleId,ModuleResult,SessionRecord} from '../types';
 export type Range='7d'|'30d'|'all';export type Group='training'|'assessment';
 export interface Pt{label:string;[k:string]:number|string|null}
@@ -30,7 +31,7 @@ export function rollingCompare(sessions:SessionRecord[],cur:SessionRecord,mod:Mo
   .map(s=>s.results.find(r=>r.moduleId===mod)).filter((r):r is ModuleResult=>!!r&&enough(r)).map(r=>metricOf(r,metric)).filter((x):x is number=>x!==null);
  const cr=cur.results.find(r=>r.moduleId===mod);
  return{cur:cr&&enough(cr)?metricOf(cr,metric):null,avg:vals.length>=3?vals.reduce((a,b)=>a+b,0)/vals.length:null,n:vals.length};}
-export const LEVEL_MAX:Record<ModuleId,number>={nback:12,stroop:8,logic:5,gonogo:8,rotation:8,raven:6};
+export const LEVEL_MAX:Record<ModuleId,number>={...MAX};
 /** Metric values (oldest to newest) from earlier sessions of one module that meet the minimum sample. */
 export function history(sessions:SessionRecord[],mod:ModuleId,metric:string,o:{group?:Group;before?:string;exclude?:string;limit?:number}={}):number[]{
  const g=o.group??'training',b=o.before?Date.parse(o.before):Infinity;

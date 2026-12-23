@@ -23,7 +23,7 @@ export function Data({onChanged}:{onChanged:()=>void}){
  const apply=()=>run(async()=>{if(!plan)return;await bulkImport(plan.sessions,plan.trials,plan.profiles as {moduleId:string}[]);
   if(plan.prefs&&localStorage.getItem('coglab.prefs')===null)setPrefs(plan.prefs as {showKeyMapping?:boolean});
   setMsg(`Imported ${plan.sessions.length} sessions and ${plan.trials.length} trials.`);setPlan(null);onChanged();});
- const reset=()=>run(async()=>{await wipeAll();try{localStorage.removeItem('coglab.prefs');localStorage.removeItem('coglab.lastBackup');}catch{/* ignore */}setConfirm('');setPlan(null);setMsg('All local data was permanently deleted.');onChanged();});
+ const reset=()=>run(async()=>{await wipeAll();try{localStorage.removeItem('coglab.prefs');localStorage.removeItem('coglab.lastBackup');localStorage.removeItem('coglab.seen');}catch{/* ignore */}setConfirm('');setPlan(null);setMsg('All local data was permanently deleted.');onChanged();});
  return(<div className="max-w-xl space-y-4"><h2 className="font-semibold">Data</h2>
   <p className="text-xs text-muted">Everything is stored only in this browser (IndexedDB). Nothing is sent anywhere. Export regularly: clearing browser data or uninstalling deletes it.</p>
   <section className="card p-3 space-y-2"><div className="text-xs text-muted">Export</div>

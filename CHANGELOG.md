@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- P2: higher level caps, windowed adaptive engine with hysteresis, fresh/seen tags. No DB changes.
 - 16 prebuilt themes, Stroop palettes, signal colours (global or per task), corner and background options, Stroop line tags, reduced motion. No DB changes.
 ## Round 10 - AI and crawler readability
 Static content and JSON-LD in index.html, about.html, llms.txt, robots.txt, build-time sitemap.

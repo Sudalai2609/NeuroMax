@@ -10,7 +10,7 @@ interface Cur{t:NTrial;onset:number;resp:Expect|null;rt:number|null}
 const BTN:[Expect,string,string][]=[['visual','Visual match','V'],['audio','Audio match','A'],['both','Both','B'],['neither','Neither','N']];
 export function NBack({sessionId,level,adaptive,onTrial,onLevel}:ModuleViewProps){
  const [lit,setLit]=useState<number|null>(null),[txt,setTxt]=useState(''),[msg,setMsg]=useState(''),[,tick]=useState(0);
- const R=useRef({n:level,block:[] as NTrial[],i:0,resp:[] as (Expect|null)[],trial:0,blockNo:0,cur:null as Cur|null,timers:[] as number[],dead:false});
+ const R=useRef({n:level,block:[] as NTrial[],i:0,resp:[] as (Expect|null)[],trial:0,blockNo:0,prev:null as number|null,cur:null as Cur|null,timers:[] as number[],dead:false});
  const answer=(e:Expect)=>{const t=stamp();const c=R.current.cur;if(!c||c.resp!==null||c.onset===0)return;c.resp=e;c.rt=t-c.onset;tick(x=>x+1);};
  useEffect(()=>{
   const S=R.current;
@@ -19,9 +19,9 @@ export function NBack({sessionId,level,adaptive,onTrial,onLevel}:ModuleViewProps
    onTrial({sessionId,moduleId:'nback',trial:++S.trial,level:S.n,stimulus:{pos:c.t.pos,letter:c.t.letter,block:S.blockNo,idx:S.i,spoken:speechOk},correct:c.t.expect,response:c.resp,
     isCorrect:scored?c.resp===c.t.expect:null,onsetMs:c.onset,responseMs:c.rt===null?null:c.onset+c.rt,rtMs:c.rt,valid,error:err});};
   const startBlock=()=>{S.blockNo++;S.block=generateBlock(S.n,(Math.random()*2**32)>>>0);S.i=0;S.resp=[];};
-  const endBlock=()=>{const sc=scoreBlock(S.block,S.resp),nl=adaptive?nextLevel(S.n,sc.combined):S.n;
+  const endBlock=()=>{const sc=scoreBlock(S.block,S.resp),nl=adaptive?nextLevel(S.n,sc.combined,S.prev):S.n;S.prev=nl===S.n?sc.combined:null;
    setMsg(`Block ${S.blockNo}: combined ${pc(sc.combined)} · visual ${pc(sc.visual)} · audio ${pc(sc.audio)} · next N=${nl}`);
-   if(nl!==S.n){onLevel({atTrial:S.trial,from:S.n,to:nl,reason:`block accuracy ${pc(sc.combined)}`});S.n=nl;}
+   if(nl!==S.n){onLevel({atTrial:S.trial,from:S.n,to:nl,reason:`two blocks agree, latest accuracy ${pc(sc.combined)}`});S.n=nl;}
    startBlock();begin();};
   const finish=()=>{const c=S.cur;if(!c)return;S.cur=null;
    rec(c,true,c.t.expect===null||c.resp===c.t.expect?'none':c.resp===null?'omission':'wrong');S.resp.push(c.resp);S.i++;begin();};

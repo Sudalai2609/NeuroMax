@@ -3,8 +3,8 @@ import {mulberry32,pick,randInt,shuffle,type Rng} from '../../utilities/rng';
 export interface Ref{c:number;i:number}
 export type Clue={t:'pair';a:Ref;b:Ref}|{t:'not';a:Ref;b:Ref}|{t:'neither';a:Ref;b:Ref;c:Ref}|{t:'if';a:Ref;b:Ref;c:Ref;d:Ref};
 export interface Puzzle{seed:number;n:number;cats:number;catNames:string[];names:string[][];clues:Clue[];solution:number[][]}
-export const SIZES:[number,number][]=[[3,3],[4,3],[5,4],[6,3],[6,4]]; // [entities, categories] for levels 1..5
-const CATS:[string,string[]][]=[['Person',['Ana','Ben','Cai','Dee','Eli','Fay']],['Pet',['Cat','Dog','Owl','Fox','Hen','Eel']],['Drink',['Tea','Milk','Juice','Cocoa','Soda','Water']],['Sport',['Chess','Golf','Judo','Polo','Darts','Rowing']]];
+export const SIZES:[number,number][]=[[3,3],[4,3],[5,4],[6,3],[6,4],[6,5],[7,4],[7,5]]; // [entities, categories] for levels 1..8
+const CATS:[string,string[]][]=[['Person',['Ana','Ben','Cai','Dee','Eli','Fay','Gus']],['Pet',['Cat','Dog','Owl','Fox','Hen','Eel','Ram']],['Drink',['Tea','Milk','Juice','Cocoa','Soda','Water','Lassi']],['Sport',['Chess','Golf','Judo','Polo','Darts','Rowing','Kendo']],['Colour',['Red','Blue','Green','Pink','Gold','Grey','Teal']]];
 const refsOf=(cl:Clue):Ref[]=>cl.t==='pair'||cl.t==='not'?[cl.a,cl.b]:cl.t==='neither'?[cl.a,cl.b,cl.c]:[cl.a,cl.b,cl.c,cl.d];
 export const holds=(cl:Clue,v:(r:Ref)=>number):boolean=>cl.t==='pair'?v(cl.a)===v(cl.b):cl.t==='not'?v(cl.a)!==v(cl.b):cl.t==='neither'?v(cl.a)!==v(cl.c)&&v(cl.b)!==v(cl.c):v(cl.a)!==v(cl.b)||v(cl.c)!==v(cl.d);
 const bits=(m:number,n:number)=>{const o:number[]=[];for(let k=0;k<n;k++)if((m>>k)&1)o.push(k);return o;};
@@ -47,16 +47,17 @@ function randomClue(r:Rng,sol:number[][],n:number,cats:number):Clue|null{
  return null;}
 /** Reverse generation: hidden solution -> true clues -> add until propagation solves it -> drop redundant clues. */
 export function generatePuzzle(level:number,seed:number):Puzzle{
- const [n,cats]=SIZES[Math.min(5,Math.max(1,level))-1]!;
+ const [n,cats]=SIZES[Math.min(8,Math.max(1,level))-1]!;
  for(let at=0;at<60;at++){const r=mulberry32(seed+at*104729);
   const idn=Array.from({length:n},(_,i)=>i),solution=[idn,...Array.from({length:cats-1},()=>shuffle(r,idn))];
   let clues:Clue[]=[],ok=false;
-  for(let k=0;k<80&&!ok;k++){const c=randomClue(r,solution,n,cats);if(!c||clues.some(x=>JSON.stringify(x)===JSON.stringify(c)))continue;
+  for(let k=0;k<200&&!ok;k++){const c=randomClue(r,solution,n,cats);if(!c||clues.some(x=>JSON.stringify(x)===JSON.stringify(c)))continue;
    clues.push(c);ok=isSolved(propagate(n,cats,clues));}
   if(!ok)continue;
   for(let j=clues.length-1;j>=0;j--){const t=clues.filter((_,x)=>x!==j);if(isSolved(propagate(n,cats,t)))clues=t;}
   const names=CATS.slice(0,cats).map(([,l])=>shuffle(r,l).slice(0,n));
   return{seed,n,cats,catNames:CATS.slice(0,cats).map(([x])=>x),names,clues,solution};}
+ if(level>1)return generatePuzzle(level-1,seed);
  throw new Error('logic puzzle generation failed');}
 export function clueText(p:Puzzle,cl:Clue):string{const N=(x:Ref)=>p.names[x.c]![x.i]!;
  switch(cl.t){
