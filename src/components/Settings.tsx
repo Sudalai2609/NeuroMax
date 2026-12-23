@@ -1,5 +1,5 @@
 import {useState} from 'react';import {Timing} from './Timing';import {getPrefs,setPrefs,applyContrast,type Prefs} from '../storage/prefs';
-const ITEMS:['colourBlind'|'highContrast'|'showKeyMapping',string,string][]=[['colourBlind','Colour-blind Stroop mode','Adds a shape to each ink colour. The shape is an extra cue, so compare these scores only with others from this mode.'],
+const ITEMS:[Exclude<keyof Prefs,'skin'>,string,string][]=[['colourBlind','Colour-blind Stroop mode','Adds a shape to each ink colour. The shape is an extra cue, so compare these scores only with others from this mode.'],
  ['highContrast','High contrast','Brighter text and stronger borders.'],
  ['showKeyMapping','Show key mapping','Shows keyboard hints during tasks.']];
 const SKINS:[string,string,string][]=[['sapphire','Sapphire','#38BDF8'],['gold','Obsidian gold','#FBCC5C'],['emerald','Emerald','#34E8AA'],['amethyst','Amethyst','#C496FF'],['ruby','Ruby','#FF7A90'],['chrome','Chrome','#E2ECF8']];
