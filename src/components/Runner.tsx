@@ -1,15 +1,15 @@
 import {useEffect,useRef,useState} from 'react';
-import type {DifficultyProfile,LevelChange,Mode,ModuleId,SessionRecord,TrialRecord} from '../types';
+import type {DifficultyProfile,LevelChange,Mode,ModuleId,SessionRecord,Step,TrialRecord} from '../types';
 import {Scheduler} from '../engines/scheduler';import {stamp} from '../engines/timing';
 import {hiddenDuring} from '../engines/visibility';import {inputAt} from '../engines/input';
 import {addTrial,saveActive,trialsFor} from '../storage/db';import {saveSession} from '../storage/finalize';
 import {ASSESSMENT_LEVEL,START_LEVEL} from '../storage/stats';
 import {NAMES,VIEWS} from '../modules/registry';import {mmss} from '../utilities/format';
-export interface RunSpec{mode:Mode;slots:ModuleId[];slotMs:number;restore?:{id:string;activeMs:number;startedAt:string;changes:Record<string,LevelChange[]>;wall:number;interruptions:{at:number;ms:number}[]}}
+export interface RunSpec{mode:Mode;slots:ModuleId[];slotMs:number;plan?:Step[];restore?:{id:string;activeMs:number;startedAt:string;changes:Record<string,LevelChange[]>;wall:number;interruptions:{at:number;ms:number}[]}}
 export function Runner({spec,profiles,onDone}:{spec:RunSpec;profiles:Record<string,DifficultyProfile>;onDone:(r:SessionRecord)=>void}){
  const rs=spec.restore;
  const S=useRef<Scheduler|null>(null);
- if(!S.current)S.current=new Scheduler(spec.slots,spec.slotMs,rs?.activeMs??0,rs?[...rs.interruptions,{at:rs.activeMs,ms:Math.max(0,Date.now()-rs.wall)}]:[]);
+ if(!S.current)S.current=new Scheduler(spec.slots,spec.slotMs,rs?.activeMs??0,rs?[...rs.interruptions,{at:rs.activeMs,ms:Math.max(0,Date.now()-rs.wall)}]:[],spec.plan?.map(p=>p.min*60000));
  const sched=S.current;
  const id=useRef(rs?.id??crypto.randomUUID()).current,startedAt=useRef(rs?.startedAt??new Date().toISOString()).current;
  const trials=useRef<TrialRecord[]>([]),changes=useRef<Record<string,LevelChange[]>>(rs?.changes??{}),ended=useRef(false);
@@ -25,10 +25,10 @@ export function Runner({spec,profiles,onDone}:{spec:RunSpec;profiles:Record<stri
   if(x.valid&&x.moduleId!=='gonogo'&&x.rtMs!==null&&x.rtMs<100)x={...x,valid:false,isCorrect:null,rtMs:null,error:'anticipatory'};   // Go/No-Go applies its own rule
   x={...x,input:t.responseMs!==null?inputAt(t.onsetMs,t.responseMs):'none'};
   trials.current.push(x);addTrial(x).catch(()=>{});};
- const snap=()=>saveActive({id:'current',sid:id,mode:spec.mode,slots:spec.slots,slotMs:spec.slotMs,activeMs:sched.elapsed(),startedAt,changes:changes.current,wall:Date.now(),interruptions:sched.interruptions}).catch(()=>{});
+ const snap=()=>saveActive({id:'current',sid:id,mode:spec.mode,slots:spec.slots,slotMs:spec.slotMs,plan:spec.plan,activeMs:sched.elapsed(),startedAt,changes:changes.current,wall:Date.now(),interruptions:sched.interruptions}).catch(()=>{});
  const finish=(completed:boolean)=>{if(ended.current)return;ended.current=true;sched.pause();
   void loaded.current!.then(async()=>{
-   const {rec,saved}=await saveSession({id,mode:spec.mode,startedAt,slots:spec.slots,slotMs:spec.slotMs,activeMs:sched.elapsed(),completed,interruptions:sched.interruptions},trials.current,changes.current,profiles);
+   const {rec,saved}=await saveSession({id,mode:spec.mode,startedAt,slots:spec.slots,slotMs:spec.slotMs,plan:spec.plan,activeMs:sched.elapsed(),completed,interruptions:sched.interruptions},trials.current,changes.current,profiles);
    if(!saved)window.alert('This session could not be saved.');
    onDone(rec);});};
  const [armed,setArmed]=useState(false);
@@ -45,10 +45,16 @@ export function Runner({spec,profiles,onDone}:{spec:RunSpec;profiles:Record<stri
  // eslint-disable-next-line react-hooks/exhaustive-deps
  },[]);
  const i=sched.slotIndex(),m=spec.slots[i]!,View=VIEWS[m];
+ // Warm-up is skipped for the slot a session was resumed into.
+ const [warmed,setWarmed]=useState(()=>rs?i:-1),wc=useRef({i:-1,n:0});
+ const warm=spec.plan?.[i]?.warm??0,isWarm=warm>0&&warmed!==i;
+ const onWarm=(t:TrialRecord)=>{if(wc.current.i!==i)wc.current={i,n:0};if(wc.current.n>=warm)return;
+  onTrial({...t,valid:false,isCorrect:null,rtMs:null,error:'warmup'});if(++wc.current.n>=warm)setTimeout(()=>setWarmed(i),600);};
  return(<div className="h-full flex flex-col p-4 max-w-3xl mx-auto">
   <div className="flex items-center justify-between text-sm"><div><span className="text-muted num">{i+1}/{spec.slots.length} · </span>{NAMES[m]}{!adaptive&&<span className="text-muted"> · fixed difficulty</span>}</div>
-   <div className="num text-muted">{mmss(sched.slotRemainingMs())}</div></div>
-  <div className="progress my-2"><i style={{width:`${Math.min(100,sched.elapsed()/sched.total*100)}%`}}/></div>
-  <div className="flex-1 min-h-0">{View?<View key={i} sessionId={id} level={startLevel(m)} adaptive={adaptive} onTrial={onTrial} onLevel={c=>{(changes.current[m]??=[]).push(c);}}/>
+   <div className="num text-muted live">{mmss(sched.slotRemainingMs())}</div></div>
+  <div className="progress my-2 live"><i style={{width:`${Math.min(100,sched.elapsed()/sched.total*100)}%`}}/></div>
+  {isWarm&&<p className="text-xs text-muted">Warm-up · unscored</p>}
+  <div className="flex-1 min-h-0 overflow-auto">{View?<View key={`${i}${isWarm}`} sessionId={id} level={startLevel(m)} adaptive={adaptive&&!isWarm} onTrial={isWarm?onWarm:onTrial} onLevel={c=>{if(isWarm)return;(changes.current[m]??=[]).push(c);}}/>
    :<p className="text-muted text-sm mt-8">This module is not implemented in this build.</p>}</div>
-  <button className="btn btn-ghost self-end" onClick={()=>armed?finish(false):setArmed(true)}>{armed?'Tap again to end':'End session'}</button></div>);}
+  <button className="btn btn-ghost end-btn" onClick={()=>armed?finish(false):setArmed(true)}>{armed?'Tap again to end':'End session'}</button></div>);}

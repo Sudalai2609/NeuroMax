@@ -77,3 +77,9 @@ html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition
 html.round .card,html.round .btn,html.round .chip-btn,html.round .opt,html.round .chip,html.round .navbtn-on{clip-path:none;border-radius:12px}
 html.plain body{background:rgb(var(--bg))}
 html.hc body{background:#000}
+
+/* P3 */
+[data-task]{zoom:var(--task-scale,1)}
+.df .live{visibility:hidden}
+.end-btn{align-self:flex-end}.mirror .end-btn{align-self:flex-start}
+.mirror .resp{direction:rtl}.mirror .resp>*{direction:ltr}

@@ -13,4 +13,4 @@ export async function saveSession(o:Omit<SessionRecord,'results'|'device'>,trial
  return{rec,saved};}
 /** Keeps an unfinished session (as ended early) before a new one replaces it. */
 export async function salvage(a:any,profiles:Record<string,DifficultyProfile>){
- await saveSession({id:a.sid,mode:a.mode,startedAt:a.startedAt,slots:a.slots,slotMs:a.slotMs,activeMs:a.activeMs,completed:false,interruptions:a.interruptions??[]},await trialsFor(a.sid),a.changes??{},profiles);}
+ await saveSession({id:a.sid,mode:a.mode,startedAt:a.startedAt,slots:a.slots,slotMs:a.slotMs,plan:a.plan,activeMs:a.activeMs,completed:false,interruptions:a.interruptions??[]},await trialsFor(a.sid),a.changes??{},profiles);}

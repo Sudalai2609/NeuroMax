@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import type {ModuleViewProps} from '../../types';
+import {actionOf,keyLabel} from '../../engines/keys';import {getPrefs} from '../../storage/prefs';
 import {stamp} from '../../engines/timing';import {Adaptive} from '../../engines/adaptive';
 import {cfgFor,generateTrial,TF_LABEL,type Grid,type RotTrial} from './logic';
 const Mini=({g,px}:{g:Grid;px:number})=>(<div className="grid border border-line" style={{gridTemplateColumns:`repeat(${g.length},${px}px)`}}>
@@ -23,8 +24,8 @@ export function Rotation({sessionId,level,adaptive,onTrial,onLevel}:ModuleViewPr
    onTrial({sessionId,moduleId:'rotation',trial:++S.trial,level:c.L,stimulus:stim(c),correct:c.t.answer,response:i,isCorrect:ok,onsetMs:c.onset,responseMs:t,rtMs:t-c.onset,valid:true,error:ok?'none':'wrong'});
    setSel(i);setPhase('fb');
    if(adaptive){const ch=st.current!.record({ok,rt:t-c.onset});if(ch)onLevel(ch);}
-   later(next,450);};
-  const key=(e:KeyboardEvent)=>{const n=Number(e.key);if(n>=1&&n<=4&&!e.repeat)chooseRef.current(n-1);};
+   later(next,450+getPrefs().pauseMs);};
+  const key=(e:KeyboardEvent)=>{const n=Number(actionOf('choice',e.key));if(n&&!e.repeat)chooseRef.current(n-1);};
   document.addEventListener('keydown',key);next();
   return()=>{S.dead=true;S.timers.forEach(clearTimeout);document.removeEventListener('keydown',key);
    if(S.cur){const c=S.cur;S.cur=null;onTrial({sessionId,moduleId:'rotation',trial:++S.trial,level:c.L,stimulus:stim(c),correct:c.t.answer,response:null,isCorrect:null,onsetMs:c.onset,responseMs:null,rtMs:null,valid:false,error:'interrupted'});}};
@@ -33,6 +34,6 @@ export function Rotation({sessionId,level,adaptive,onTrial,onLevel}:ModuleViewPr
  return(<div data-task="rotation" className="h-full flex flex-col items-center justify-center gap-4 select-none">
   {view&&<div className="text-sm">{TF_LABEL[view.tf]}</div>}
   {view&&phase==='encode'&&<Mini g={view.original} px={Math.floor(260/view.size)}/>}
-  {view&&phase!=='encode'&&<div className="grid grid-cols-2 gap-3">{view.choices.map((g,i)=>{
+  {view&&phase!=='encode'&&<div className="grid resp grid-cols-2 gap-3">{view.choices.map((g,i)=>{
    const fb=phase==='fb'?(i===view.answer?'border-ok':sel===i?'border-err':'border-line'):'border-line';
-   return<button key={i} className={`p-2 rounded border-2 flex flex-col items-center gap-1 ${fb}`} onPointerDown={()=>chooseRef.current(i)}><Mini g={g} px={Math.floor(110/view.size)}/><span className="text-xs text-muted">{i+1}</span></button>;})}</div>}</div>);}
+   return<button key={i} className={`p-2 rounded border-2 flex flex-col items-center gap-1 ${fb}`} onPointerDown={()=>chooseRef.current(i)}><Mini g={g} px={Math.floor(110/view.size)}/><span className="text-xs text-muted">{keyLabel(`choice.${i+1}`)}</span></button>;})}</div>}</div>);}

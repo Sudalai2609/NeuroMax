@@ -3,6 +3,7 @@ import {median} from '../engines/timing';import {moduleMetrics} from '../engines
 export const START_LEVEL:Record<ModuleId,number>={nback:2,stroop:1,logic:1,gonogo:1,rotation:1,raven:1};
 /** Invalid trials (interrupted, anticipatory, backgrounded) are excluded from accuracy and RT, never counted as errors. */
 export function resultFrom(moduleId:ModuleId,trials:TrialRecord[],changes:LevelChange[],start:number):ModuleResult{
+ trials=trials.filter(t=>t.error!=='warmup');
  const v=trials.filter(t=>t.valid),sc=v.filter(t=>t.isCorrect!==null);
  return{moduleId,trials:trials.length,validTrials:v.length,accuracy:sc.length?sc.filter(t=>t.isCorrect).length/sc.length:null,
   medianRt:median(v.filter(t=>t.error!=='commission').map(t=>t.rtMs).filter((x):x is number=>x!==null)),levelChanges:changes,peakLevel:Math.max(start,...trials.map(t=>t.level)),extra:{...moduleMetrics(moduleId,trials),...(trials.some(t=>(t.stimulus as {colourBlind?:boolean}|null)?.colourBlind)?{colourBlind:1}:{})}};}

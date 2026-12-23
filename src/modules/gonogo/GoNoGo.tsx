@@ -1,6 +1,8 @@
 import {useEffect,useRef,useState} from 'react';
 import type {ErrorClass,ModuleViewProps} from '../../types';
-import {Adaptive} from '../../engines/adaptive';import {stamp} from '../../engines/timing';import {randInt} from '../../utilities/rng';
+import {Adaptive} from '../../engines/adaptive';import {actionOf,keyLabel} from '../../engines/keys';import {getPrefs} from '../../storage/prefs';
+import {cue} from '../../engines/audio';
+import {stamp} from '../../engines/timing';import {randInt} from '../../utilities/rng';
 /** Response deadline per level. */
 export const deadlineFor=(l:number)=>[1100,1000,900,800,700,620,550,500,470,440,410,380][l-1]!;
 type Kind='go'|'nogo';
@@ -26,13 +28,13 @@ export function GoNoGo({sessionId,level,adaptive,onTrial,onLevel}:ModuleViewProp
    schedule();};
   const schedule=()=>{if(S.dead)return;const isi=randInt(Math.random,1000,6000),kind:Kind=Math.random()<(S.lvl<9?0.8:0.8-(S.lvl-8)*0.025)?'go':'nogo';
    later(()=>{const c:Cur={kind,isi,dl:deadlineFor(S.lvl),onset:0};S.cur=c;S.trial++;setStim(kind);
-    requestAnimationFrame(()=>{if(S.dead||S.cur!==c)return;c.onset=stamp();later(()=>finish(null),c.dl);});},isi);};
-  pressRef.current=()=>{const t=stamp();if(S.dead||t-S.lastEnd<250)return;const c=S.cur;
+    requestAnimationFrame(()=>{if(S.dead||S.cur!==c)return;c.onset=stamp();later(()=>finish(null),c.dl);});},isi+getPrefs().pauseMs);};
+  pressRef.current=()=>{const t=stamp();if(S.dead||t-S.lastEnd<250+getPrefs().pauseMs)return;const c=S.cur;
    if(!c||c.onset===0){log({kind:null,isi:0,dl:0,onset:t},t,null,false,'anticipatory');S.lastEnd=t;if(adaptive)A.record({falseStart:true});return;}  // false start: nothing on screen
    finish(t);};
-  const key=(e:KeyboardEvent)=>{if(e.code==='Space'&&!e.repeat){e.preventDefault();pressRef.current();}};
-  document.addEventListener('keydown',key);schedule();
-  return()=>{S.dead=true;S.timers.forEach(clearTimeout);document.removeEventListener('keydown',key);
+  const key=(e:KeyboardEvent)=>{if(actionOf('gonogo',e.key)&&!e.repeat){e.preventDefault();pressRef.current();}};
+  document.addEventListener('keydown',key);schedule();cue(660);
+  return()=>{cue(440);S.dead=true;S.timers.forEach(clearTimeout);document.removeEventListener('keydown',key);
    if(S.cur){const c=S.cur;S.cur=null;log(c,null,null,false,'interrupted');}};
  // eslint-disable-next-line react-hooks/exhaustive-deps
  },[]);
@@ -41,5 +43,5 @@ export function GoNoGo({sessionId,level,adaptive,onTrial,onLevel}:ModuleViewProp
    <span className="absolute text-muted text-3xl" style={{opacity:stim?0:1}}>+</span>
    {stim==='go'&&<div className="w-24 h-24 rounded-full" style={{background:'var(--stim-go,#34D399)'}}/>}
    {stim==='nogo'&&<div className="w-24 h-24 rounded-full border-8" style={{borderColor:'var(--stim-go,#34D399)'}}/>}</div>
-  <button className="btn mt-6 w-full max-w-sm text-lg" style={{minHeight:96}} onPointerDown={()=>pressRef.current()}>RESPOND<span className="kbd"> (Space)</span></button>
+  <button className="btn mt-6 w-full max-w-sm text-lg" style={{minHeight:96}} onPointerDown={()=>pressRef.current()}>RESPOND<span className="kbd"> ({keyLabel('gonogo.press')})</span></button>
   <p className="text-xs text-muted mt-3">Solid circle: respond. Hollow ring: withhold.</p></div>);}

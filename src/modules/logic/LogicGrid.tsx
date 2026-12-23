@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import type {ModuleViewProps} from '../../types';
+import {getPrefs} from '../../storage/prefs';
 import {stamp} from '../../engines/timing';import {Adaptive} from '../../engines/adaptive';import {tagStructure} from '../../storage/seen';
 import {clueText,explain,generatePuzzle,type Puzzle} from './logic';
 interface Cur{tag:string;p:Puzzle;L:number;onset:number;errors:number;marks:number[][][];pend:Map<string,number>}
@@ -11,7 +12,7 @@ export function Logic({sessionId,level,adaptive,onTrial,onLevel}:ModuleViewProps
  const L0=Math.min(8,Math.max(1,level));
  const [p,setP]=useState<Puzzle|null>(null),[done,setDone]=useState(false),[errs,setErrs]=useState(0),[,tick]=useState(0);
  const st=useRef<Adaptive|null>(null);if(!st.current)st.current=new Adaptive(L0,8,3,1);
- const R=useRef({trial:0,cur:null as Cur|null,dead:false});
+ const R=useRef({trial:0,cur:null as Cur|null,dead:false,wait:0});
  const markRef=useRef<(c:number,i:number,j:number)=>void>(()=>{}),nextRef=useRef<()=>void>(()=>{});
  useEffect(()=>{
   const S=R.current;
@@ -33,14 +34,14 @@ export function Logic({sessionId,level,adaptive,onTrial,onLevel}:ModuleViewProps
    if(all){S.cur=null;c.pend.forEach(id=>clearTimeout(id));c.pend.clear();
     c.marks.forEach((g,q)=>g.forEach((r,a)=>r.forEach((m,b)=>{if((m===2&&!same(c.p,q,a,b))||(m===1&&same(c.p,q,a,b)))c.errors++;})));
     setErrs(c.errors);rec(c,true,t);setDone(true);if(adaptive){const ch=st.current!.record({ok:c.errors===0,rt:t-c.onset});if(ch)onLevel(ch);}}};
-  nextRef.current=()=>{if(S.cur===null)next();};
+  nextRef.current=()=>{if(S.cur===null&&!S.wait)S.wait=window.setTimeout(()=>{S.wait=0;next();},getPrefs().pauseMs);};
   next();
-  return()=>{S.dead=true;if(S.cur){const c=S.cur;S.cur=null;rec(c,false,null);}};
+  return()=>{S.dead=true;clearTimeout(S.wait);if(S.cur){const c=S.cur;S.cur=null;rec(c,false,null);}};
  // eslint-disable-next-line react-hooks/exhaustive-deps
  },[]);
  const cur=R.current.cur;
  return(<div className="h-full overflow-y-auto text-sm">{p&&<div className="grid md:grid-cols-2 gap-4">
-  <div><div className="text-xs text-muted mb-1">Tap a cell: ✗ (not paired) → ✓ (paired) → clear. Errors: <span className="num">{errs}</span></div>
+  <div><div className="text-xs text-muted mb-1">Tap a cell: ✗ (not paired) → ✓ (paired) → clear. <span className="live">Errors: <span className="num">{errs}</span></span></div>
    {pairs(p.cats).map(([a,b],q)=><div key={q} className="overflow-x-auto"><table className="mb-3 border-collapse"><thead><tr><th className="text-left text-xs text-muted pr-2">{p.catNames[a]} / {p.catNames[b]}</th>{p.names[b]!.map(nm=><th key={nm} className="text-xs font-normal px-1">{nm}</th>)}</tr></thead>
     <tbody>{p.names[a]!.map((who,i)=><tr key={who}><td className="pr-2 text-xs">{who}</td>{p.names[b]!.map((_,j)=>{const m=cur?cur.marks[q]![i]![j]!:(done?(same(p,q,i,j)?2:0):0);
      return<td key={j}><button className={`w-10 h-10 border border-line ${m===2?'text-accent':'text-muted'}`} onPointerDown={()=>markRef.current(q,i,j)}>{SYM[m]}</button></td>;})}</tr>)}</tbody></table></div>)}</div>

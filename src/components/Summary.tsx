@@ -10,7 +10,7 @@ export function Summary({s,sessions,onClose}:{s:SessionRecord;sessions:SessionRe
  return(<div className="max-w-2xl mx-auto fade-in"><h2 className="font-semibold mb-2">Session summary</h2>
   <section className="card card-hero p-4 mb-3"><div className="flex items-center justify-between gap-3"><div><div className="text-[11px] tracking-widest text-muted">POOLED ACCURACY · ALL TASKS</div>
     <div className="text-3xl font-semibold num mt-0.5">{tr===null?'…':pct(f.pooledAcc)}</div></div><TierChip tier={f.tier}/></div>
-   <div className="grid grid-cols-3 gap-3 mt-3"><Cell k="Mode" v={`${({daily:'Daily rotation',focused:'Focused',assessment:'Assessment'} as Record<string,string>)[s.mode]}${s.completed?'':' · ended early'}`}/><Cell k="Active time" v={mmss(s.activeMs)}/><Cell k="Scored trials" v={tr===null?'…':String(f.scored)}/></div>
+   <div className="grid grid-cols-3 gap-3 mt-3"><Cell k="Mode" v={`${({daily:'Daily rotation',focused:'Focused',assessment:'Assessment',custom:'Custom'} as Record<string,string>)[s.mode]}${s.completed?'':' · ended early'}`}/><Cell k="Active time" v={mmss(s.activeMs)}/><Cell k="Scored trials" v={tr===null?'…':String(f.scored)}/></div>
    <p className="text-[11px] text-muted mt-3">Pooled across tasks with different difficulty, so use the per-task tiers below for detail.</p></section>
   <div className="grid gap-3">{f.modules.map(m=>{const r=m.result;return(<section key={m.moduleId} className="card p-3">
    <div className="flex items-center justify-between gap-2"><div className="font-medium">{NAMES[m.moduleId]}</div><TierChip tier={m.tier}/></div>

@@ -29,3 +29,6 @@ Go/No-Go + PVT (80/20, ISI 1-6 s, false-start flagging <100 ms, staircase over v
 Responsive navigation (sidebar / bottom bar); dashboard with today's status, six module cards (level, last accuracy, median RT, recent accuracy with sample-size warning), total training time; Train screen (Daily / Focused 5|10 min / Assessment); session runner (module timer, progress bar, automatic slot transitions, pause on tab hide, autosave + resume after refresh, End session); session summary; persistence of sessions, trials, levels; localStorage prefs; module registry + `ModuleViewProps` contract; stats tests. Deploy workflow now unpacks an uploaded zip.
 ## Stage 1 – architecture
 Vite/React/TS/Tailwind setup, design tokens, `performance.now()` timing helpers, 3-up/2-down staircase, 18-min scheduler, IndexedDB layer, PWA manifest + service worker, CI workflow, tests.
+
+## P3
+Custom sessions, warm-ups, letter/voice settings, tones, key remapping, mirroring, rest pause, task scale, distraction-free. No DB change. Older builds reject `custom` sessions on import. P4 pending.
