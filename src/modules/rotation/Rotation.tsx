@@ -3,7 +3,7 @@ import type {ModuleViewProps} from '../../types';
 import {stamp} from '../../engines/timing';import {Staircase} from '../../engines/staircase';
 import {cfgFor,generateTrial,TF_LABEL,type Grid,type RotTrial} from './logic';
 const Mini=({g,px}:{g:Grid;px:number})=>(<div className="grid border border-line" style={{gridTemplateColumns:`repeat(${g.length},${px}px)`}}>
- {g.flatMap((r,y)=>r.map((c,x)=><div key={`${y}-${x}`} style={{width:px,height:px}} className={c?'bg-accent':'bg-surface'}/>))}</div>);
+ {g.flatMap((r,y)=>r.map((c,x)=><div key={`${y}-${x}`} style={{width:px,height:px,...(c?{background:'var(--stim-shape,rgb(var(--accent)))',boxShadow:'inset 0 0 0 1px var(--stim-stroke,transparent)'}:{})}} className={c?'':'bg-surface'}/>))}</div>);
 interface Cur{t:RotTrial;L:number;onset:number}
 export function Rotation({sessionId,level,adaptive,onTrial,onLevel}:ModuleViewProps){
  const L0=Math.min(8,Math.max(1,level));
@@ -30,7 +30,7 @@ export function Rotation({sessionId,level,adaptive,onTrial,onLevel}:ModuleViewPr
    if(S.cur){const c=S.cur;S.cur=null;onTrial({sessionId,moduleId:'rotation',trial:++S.trial,level:c.L,stimulus:stim(c),correct:c.t.answer,response:null,isCorrect:null,onsetMs:c.onset,responseMs:null,rtMs:null,valid:false,error:'interrupted'});}};
  // eslint-disable-next-line react-hooks/exhaustive-deps
  },[]);
- return(<div className="h-full flex flex-col items-center justify-center gap-4 select-none">
+ return(<div data-task="rotation" className="h-full flex flex-col items-center justify-center gap-4 select-none">
   {view&&<div className="text-sm">{TF_LABEL[view.tf]}</div>}
   {view&&phase==='encode'&&<Mini g={view.original} px={Math.floor(260/view.size)}/>}
   {view&&phase!=='encode'&&<div className="grid grid-cols-2 gap-3">{view.choices.map((g,i)=>{

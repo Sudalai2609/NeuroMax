@@ -44,10 +44,10 @@ export function GoNoGo({sessionId,level,adaptive,onTrial,onLevel}:ModuleViewProp
    if(S.cur){const c=S.cur;S.cur=null;log(c,null,null,false,'interrupted');}};
  // eslint-disable-next-line react-hooks/exhaustive-deps
  },[]);
- return(<div className="h-full flex flex-col items-center justify-center select-none">
+ return(<div data-task="gonogo" className="h-full flex flex-col items-center justify-center select-none">
   <div className="relative w-40 h-40 flex items-center justify-center">
    <span className="absolute text-muted text-3xl" style={{opacity:stim?0:1}}>+</span>
-   {stim==='go'&&<div className="w-24 h-24 rounded-full bg-ok"/>}
-   {stim==='nogo'&&<div className="w-24 h-24 rounded-full border-8 border-ok"/>}</div>
+   {stim==='go'&&<div className="w-24 h-24 rounded-full" style={{background:'var(--stim-go,#34D399)'}}/>}
+   {stim==='nogo'&&<div className="w-24 h-24 rounded-full border-8" style={{borderColor:'var(--stim-go,#34D399)'}}/>}</div>
   <button className="btn mt-6 w-full max-w-sm text-lg" style={{minHeight:96}} onPointerDown={()=>pressRef.current()}>RESPOND<span className="kbd"> (Space)</span></button>
   <p className="text-xs text-muted mt-3">Solid circle: respond. Hollow ring: withhold.</p></div>);}

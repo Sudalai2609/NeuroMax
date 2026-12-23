@@ -1,4 +1,7 @@
 # Changelog
+
+## Unreleased
+- P1: custom theme builder, contrast warnings, Stroop palettes and line tags, per-task stimulus overrides, theme JSON/hash, reduced motion. No DB changes.
 ## Round 10 - AI and crawler readability
 Static content and JSON-LD in index.html, about.html, llms.txt, robots.txt, build-time sitemap.
 ## Round 9 - hex skins
