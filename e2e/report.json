@@ -110,6 +110,11 @@
   "error": ""
  },
  {
+  "name": "interrupted session offers resume",
+  "pass": true,
+  "error": ""
+ },
+ {
   "name": "no page errors",
   "pass": true,
   "error": ""

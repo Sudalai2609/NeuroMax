@@ -19,6 +19,8 @@ with sync_playwright() as p:
     pg.reload();check('persists',len(pg.evaluate('CognitiveLab.getReport()')['sessions'])==n)
     pg.goto(URL);check('normal mode read-only',pg.evaluate("()=>{try{CognitiveLab.startSession('raven');return false}catch(e){return true}}"))
     c=pg.evaluate("new Promise(r=>{const q=indexedDB.open('cognitive-lab');q.onsuccess=()=>{const s=q.result.transaction('sessions').objectStore('sessions').count();s.onsuccess=()=>r(s.result)}})");check('real history untouched',c==0,c)
+    pg.goto(URL+'?aitest=1');pg.evaluate("CognitiveLab.startSession('stroop')");pg.wait_for_timeout(3000);pg.reload();pg.wait_for_timeout(1500)
+    check('interrupted session offers resume',pg.get_by_text('Resume').count()>0)
     check('no page errors',not errs,errs);b.close()
 json.dump(out,open('e2e/report.json','w'),indent=1)
 for x in out:

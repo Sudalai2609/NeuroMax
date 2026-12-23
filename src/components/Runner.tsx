@@ -52,7 +52,7 @@ export function Runner({spec,profiles,onDone}:{spec:RunSpec;profiles:Record<stri
  const warm=spec.plan?.[i]?.warm??0,isWarm=warm>0&&warmed!==i;
  const onWarm=(t:TrialRecord)=>{if(wc.current.i!==i)wc.current={i,n:0};if(wc.current.n>=warm)return;
   onTrial({...t,valid:false,isCorrect:null,rtMs:null,error:'warmup'});if(++wc.current.n>=warm)setTimeout(()=>setWarmed(i),600);};
- return(<div data-testid="runner" data-module={m} data-mode={spec.mode} data-level={startLevel(m)} data-progress={(sched.elapsed()/sched.total).toFixed(3)} className="h-full flex flex-col p-4 max-w-3xl mx-auto">
+ return(<div role="region" aria-label={`${NAMES[m]} task, level ${startLevel(m)}`} data-testid="runner" data-module={m} data-mode={spec.mode} data-level={startLevel(m)} data-progress={(sched.elapsed()/sched.total).toFixed(3)} className="h-full flex flex-col p-4 max-w-3xl mx-auto">
   <div className="flex items-center justify-between text-sm"><div><span className="text-muted num">{i+1}/{spec.slots.length} · </span>{NAMES[m]}{!adaptive&&<span className="text-muted"> · fixed difficulty</span>}</div>
    <div className="num text-muted live">{mmss(sched.slotRemainingMs())}</div></div>
   <div className="progress my-2 live"><i style={{width:`${Math.min(100,sched.elapsed()/sched.total*100)}%`}}/></div>
