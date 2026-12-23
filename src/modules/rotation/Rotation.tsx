@@ -3,7 +3,7 @@ import type {ModuleViewProps} from '../../types';
 import {stamp} from '../../engines/timing';import {Staircase} from '../../engines/staircase';
 import {cfgFor,generateTrial,TF_LABEL,type Grid,type RotTrial} from './logic';
 const Mini=({g,px}:{g:Grid;px:number})=>(<div className="grid border border-line" style={{gridTemplateColumns:`repeat(${g.length},${px}px)`}}>
- {g.flatMap((r,y)=>r.map((c,x)=><div key={`${y}-${x}`} style={{width:px,height:px,...(c?{background:'var(--stim-shape,rgb(var(--accent)))',boxShadow:'inset 0 0 0 1px var(--stim-stroke,transparent)'}:{})}} className={c?'':'bg-surface'}/>))}</div>);
+ {g.flatMap((r,y)=>r.map((c,x)=><div key={`${y}-${x}`} style={{width:px,height:px,background:c?'var(--stim-shape,rgb(var(--accent)))':undefined}} className={c?'':'bg-surface'}/>))}</div>);
 interface Cur{t:RotTrial;L:number;onset:number}
 export function Rotation({sessionId,level,adaptive,onTrial,onLevel}:ModuleViewProps){
  const L0=Math.min(8,Math.max(1,level));

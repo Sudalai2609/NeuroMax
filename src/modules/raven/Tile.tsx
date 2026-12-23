@@ -8,6 +8,6 @@ export function Tile({cell,size=96}:{cell:Cell|null;size?:number}){
   {cell===null?<text x="50" y="62" textAnchor="middle" fontSize="40" fill="#94A3B8">?</text>:(POS[cell.count]??[]).map(([cx,cy],i)=>{
    const r=(cell.count===1?30:cell.count===2?17:14)*[0.55,0.75,1][cell.size]!,sides=SIDES[cell.shape]!;
    return(<g key={i} transform={`rotate(${cell.rot*45} ${cx} ${cy})`}>
-    {sides===0?<circle cx={cx} cy={cy} r={r} fillOpacity={FILL[cell.fill]} style={{fill:'var(--stim-shape,#38BDF8)',stroke:'var(--stim-stroke,#F8FAFC)'}} strokeWidth="2"/>
-     :<polygon points={poly(cx,cy,r,sides)} fillOpacity={FILL[cell.fill]} style={{fill:'var(--stim-shape,#38BDF8)',stroke:'var(--stim-stroke,#F8FAFC)'}} strokeWidth="2"/>}
-    <circle cx={cx} cy={cy-r*0.55} r={Math.max(2,r*0.14)} style={{fill:'var(--stim-stroke,#F8FAFC)'}}/></g>);})}</svg>);}
+    {sides===0?<circle cx={cx} cy={cy} r={r} style={{fill:'var(--stim-shape,#38BDF8)'}} fillOpacity={FILL[cell.fill]} stroke="#F8FAFC" strokeWidth="2"/>
+     :<polygon points={poly(cx,cy,r,sides)} style={{fill:'var(--stim-shape,#38BDF8)'}} fillOpacity={FILL[cell.fill]} stroke="#F8FAFC" strokeWidth="2"/>}
+    <circle cx={cx} cy={cy-r*0.55} r={Math.max(2,r*0.14)} fill="#F8FAFC"/></g>);})}</svg>);}
