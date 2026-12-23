@@ -10,7 +10,8 @@ export interface CognitiveModule<Cfg,Trial,Resp>{
  finish():ModuleResult;}
 export type Mode='daily'|'focused'|'assessment'|'custom';
 export interface Step{m:ModuleId;min:number;warm:number}
-export interface SessionRecord{id:string;mode:Mode;startedAt:string;slots:ModuleId[];slotMs:number;plan?:Step[];activeMs:number;completed:boolean;interruptions:{at:number;ms:number}[];results:ModuleResult[];device:unknown;feedback?:{alertness:number;note:string}}
+export interface SessionMeta{v:number;skin:string;themeHash:string;config:string;modules:Record<string,string>;modality?:'keyboard'|'touch'|'pointer'|'mixed'|'none';pattern?:'fresh'|'seen'|'mixed'|null}
+export interface SessionRecord{meta?:SessionMeta;id:string;mode:Mode;startedAt:string;slots:ModuleId[];slotMs:number;plan?:Step[];activeMs:number;completed:boolean;interruptions:{at:number;ms:number}[];results:ModuleResult[];device:unknown;feedback?:{alertness:number;note:string}}
 /** Props every module view receives. Views log each trial via onTrial and each staircase step via onLevel.
  * On unmount (slot boundary) a view must log any in-flight trial as valid:false, error:'interrupted'. */
 export interface ModuleViewProps{sessionId:string;level:number;adaptive:boolean;onTrial:(t:TrialRecord)=>void;onLevel:(c:LevelChange)=>void}

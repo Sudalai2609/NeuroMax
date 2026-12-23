@@ -1,7 +1,7 @@
 import {useState} from 'react';
-import {CartesianGrid,Legend,Line,LineChart,ResponsiveContainer,Tooltip,XAxis,YAxis} from 'recharts';
+import {CartesianGrid,Legend,Line,LineChart,ReferenceLine,ResponsiveContainer,Tooltip,XAxis,YAxis} from 'recharts';
 import type {ModuleId,SessionRecord} from '../types';import {ROTATION} from '../engines/scheduler';import {NAMES} from '../modules/registry';
-import {MIN_VALID,groupOf,rollingCompare,series,type Group,type Pt,type Range} from '../analytics/series';import {REFERENCE,records} from '../analytics/classify';import {ClassifyInfo} from './ui';
+import {MIN_VALID,groupOf,rollingCompare,series,type Group,type Pt,type Range} from '../analytics/series';import {REFERENCE,records} from '../analytics/classify';import {comparable} from '../storage/config';import {ClassifyInfo} from './ui';
 const COL=['rgb(var(--accent))','#34D399','#F87171'];
 const SPECIFIC:Record<ModuleId,{key:string;name:string}[]>={
  nback:[{key:'visualAcc',name:'Visual accuracy %'},{key:'audioAcc',name:'Audio accuracy %'}],
@@ -15,7 +15,7 @@ function Chart({title,pts,lines,step}:{title:string;pts:Pt[];lines:{key:string;n
   {!has?<div className="text-xs text-muted h-24 flex items-center">No valid data in this range.</div>
   :<div className="h-44"><ResponsiveContainer width="100%" height="100%"><LineChart data={pts} margin={{top:5,right:8,bottom:0,left:-14}}>
    <CartesianGrid stroke="#334155" strokeDasharray="2 4"/><XAxis dataKey="label" tick={{fill:'#94A3B8',fontSize:10}} minTickGap={28}/><YAxis tick={{fill:'#94A3B8',fontSize:10}} domain={['auto','auto']}/>
-   <Tooltip contentStyle={{background:'#1E293B',border:'1px solid #334155',fontSize:12}}/>{lines.length>1&&<Legend wrapperStyle={{fontSize:11}}/>}
+   <Tooltip contentStyle={{background:'#1E293B',border:'1px solid #334155',fontSize:12}}/>{pts.map((p,i)=>p.split?<ReferenceLine key={i} x={p.label} stroke="#FBBF24" strokeDasharray="5 3"/>:null)}{lines.length>1&&<Legend wrapperStyle={{fontSize:11}}/>}
    {lines.map((l,i)=><Line key={l.key} type={step?'stepAfter':'monotone'} dataKey={l.key} name={l.name} stroke={COL[i]} dot={{r:2}} connectNulls={false} isAnimationActive={false}/>)}
   </LineChart></ResponsiveContainer></div>}</div>);}
 const chip=(on:boolean)=>`chip-btn ${on?'chip-btn-on':''}`;
@@ -49,5 +49,6 @@ export function Analytics({sessions}:{sessions:SessionRecord[]}){
    <Chart title="RT variability (SD, ms)" pts={pts} lines={[{key:'rtSd',name:'RT SD'}]}/>
    <Chart title="Errors per 100 valid trials" pts={pts} lines={[{key:'errorRate',name:'Errors'}]}/>
    <Chart title={`${NAMES[mod]}: module-specific`} pts={pts} lines={spec}/></div>
-  <Benchmarks sessions={sessions} mod={mod} group={group}/><ReferenceRanges/><div className="mt-3"><ClassifyInfo/></div>
+  {pts.some(p=>p.split)&&<p className="text-xs text-muted mt-2">Amber dashed line: settings changed, new baseline.</p>}
+  <Benchmarks sessions={comparable(sessions)} mod={mod} group={group}/><ReferenceRanges/><div className="mt-3"><ClassifyInfo/></div>
   <p className="text-xs text-muted mt-3">Values are stored per session from your own trials. Keyboard and touch reaction times are recorded separately per trial and are not directly comparable.</p></div>);}

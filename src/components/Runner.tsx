@@ -1,17 +1,18 @@
 import {useEffect,useRef,useState} from 'react';
-import type {DifficultyProfile,LevelChange,Mode,ModuleId,SessionRecord,Step,TrialRecord} from '../types';
+import type {DifficultyProfile,LevelChange,Mode,ModuleId,SessionRecord,SessionMeta,Step,TrialRecord} from '../types';
 import {Scheduler} from '../engines/scheduler';import {stamp} from '../engines/timing';
 import {hiddenDuring} from '../engines/visibility';import {inputAt} from '../engines/input';
-import {addTrial,saveActive,trialsFor} from '../storage/db';import {saveSession} from '../storage/finalize';
+import {addTrial,saveActive,trialsFor} from '../storage/db';import {configStamp,mergeStamp} from '../storage/config';import {saveSession} from '../storage/finalize';
 import {ASSESSMENT_LEVEL,START_LEVEL} from '../storage/stats';
 import {NAMES,VIEWS} from '../modules/registry';import {mmss} from '../utilities/format';
-export interface RunSpec{mode:Mode;slots:ModuleId[];slotMs:number;plan?:Step[];restore?:{id:string;activeMs:number;startedAt:string;changes:Record<string,LevelChange[]>;wall:number;interruptions:{at:number;ms:number}[]}}
+export interface RunSpec{mode:Mode;slots:ModuleId[];slotMs:number;plan?:Step[];restore?:{id:string;activeMs:number;startedAt:string;changes:Record<string,LevelChange[]>;wall:number;interruptions:{at:number;ms:number}[];meta?:SessionMeta}}
 export function Runner({spec,profiles,onDone}:{spec:RunSpec;profiles:Record<string,DifficultyProfile>;onDone:(r:SessionRecord)=>void}){
  const rs=spec.restore;
  const S=useRef<Scheduler|null>(null);
  if(!S.current)S.current=new Scheduler(spec.slots,spec.slotMs,rs?.activeMs??0,rs?[...rs.interruptions,{at:rs.activeMs,ms:Math.max(0,Date.now()-rs.wall)}]:[],spec.plan?.map(p=>p.min*60000));
  const sched=S.current;
  const id=useRef(rs?.id??crypto.randomUUID()).current,startedAt=useRef(rs?.startedAt??new Date().toISOString()).current;
+ const meta=useRef(rs?.meta?mergeStamp(rs.meta,configStamp()):configStamp()).current;
  const trials=useRef<TrialRecord[]>([]),changes=useRef<Record<string,LevelChange[]>>(rs?.changes??{}),ended=useRef(false);
  const loaded=useRef<Promise<void>|null>(null);
  if(!loaded.current)loaded.current=rs?trialsFor(id).then(p=>{trials.current=[...p,...trials.current];}).catch(()=>{}):Promise.resolve();
@@ -25,10 +26,10 @@ export function Runner({spec,profiles,onDone}:{spec:RunSpec;profiles:Record<stri
   if(x.valid&&x.moduleId!=='gonogo'&&x.rtMs!==null&&x.rtMs<100)x={...x,valid:false,isCorrect:null,rtMs:null,error:'anticipatory'};   // Go/No-Go applies its own rule
   x={...x,input:t.responseMs!==null?inputAt(t.onsetMs,t.responseMs):'none'};
   trials.current.push(x);addTrial(x).catch(()=>{});};
- const snap=()=>saveActive({id:'current',sid:id,mode:spec.mode,slots:spec.slots,slotMs:spec.slotMs,plan:spec.plan,activeMs:sched.elapsed(),startedAt,changes:changes.current,wall:Date.now(),interruptions:sched.interruptions}).catch(()=>{});
+ const snap=()=>saveActive({id:'current',sid:id,mode:spec.mode,slots:spec.slots,slotMs:spec.slotMs,plan:spec.plan,meta,activeMs:sched.elapsed(),startedAt,changes:changes.current,wall:Date.now(),interruptions:sched.interruptions}).catch(()=>{});
  const finish=(completed:boolean)=>{if(ended.current)return;ended.current=true;sched.pause();
   void loaded.current!.then(async()=>{
-   const {rec,saved}=await saveSession({id,mode:spec.mode,startedAt,slots:spec.slots,slotMs:spec.slotMs,plan:spec.plan,activeMs:sched.elapsed(),completed,interruptions:sched.interruptions},trials.current,changes.current,profiles);
+   const {rec,saved}=await saveSession({id,mode:spec.mode,startedAt,slots:spec.slots,slotMs:spec.slotMs,plan:spec.plan,meta,activeMs:sched.elapsed(),completed,interruptions:sched.interruptions},trials.current,changes.current,profiles);
    if(!saved)window.alert('This session could not be saved.');
    onDone(rec);});};
  const [armed,setArmed]=useState(false);
