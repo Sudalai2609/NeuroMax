@@ -1,5 +1,5 @@
 // App-shell cache only (HTML, JS, CSS, icons). User data lives in IndexedDB and is never fetched or cached here.
-const C='coglab-shell-v3';
+const C='coglab-shell-v4';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil((async()=>{
  const c=await caches.open(C),base=self.registration.scope,res=await fetch(base,{cache:'reload'}),html=await res.clone().text();await c.put(base,res);
  // precache every asset the built index.html references (hashed JS/CSS names are unknown at authoring time)

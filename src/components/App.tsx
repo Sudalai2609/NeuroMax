@@ -1,9 +1,10 @@
 import {useCallback,useEffect,useState} from 'react';import type {DifficultyProfile,SessionRecord} from '../types';
 import {allProfiles,allSessions,loadActive} from '../storage/db';import {ROTATION,SLOT_MS} from '../engines/scheduler';
-import {Dashboard} from './Dashboard';import {Train} from './Train';import {Runner,type RunSpec} from './Runner';import {Summary} from './Summary';import {Analytics} from './Analytics';import {Data} from './Data';
-type View='dash'|'train'|'run'|'summary'|'analytics'|'data';
-const NAV:[View,string][]=[['dash','Dashboard'],['train','Train'],['analytics','Analytics'],['data','Data']];
+import {Dashboard} from './Dashboard';import {Train} from './Train';import {Runner,type RunSpec} from './Runner';import {Summary} from './Summary';import {Analytics} from './Analytics';import {Data} from './Data';import {Settings} from './Settings';import {Report} from './Report';
+type View='dash'|'train'|'run'|'summary'|'analytics'|'data'|'settings';
+const NAV:[View,string][]=[['dash','Dashboard'],['train','Train'],['analytics','Analytics'],['data','Data'],['settings','Settings']];
 const PATH:Record<string,string>={dash:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',train:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM10 8l6 4-6 4z',analytics:'M5 20V11M12 20V4M19 20v-6',
+ settings:'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4',
  data:'M5 6c0-1.7 3.1-3 7-3s7 1.3 7 3-3.1 3-7 3-7-1.3-7-3zM5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3'};
 const Icon=({v}:{v:string})=><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={PATH[v]}/></svg>;
 export function App(){
@@ -23,6 +24,7 @@ export function App(){
      onResume={()=>run({mode:active.mode,slots:active.slots,slotMs:active.slotMs,restore:{id:active.sid,activeMs:active.activeMs,startedAt:active.startedAt,changes:active.changes??{},wall:active.wall??Date.now(),interruptions:active.interruptions??[]}})}/>}
    {view==='train'&&<Train onStart={run}/>}
    {view==='summary'&&last&&<Summary s={last} sessions={sessions} onClose={()=>setView('dash')}/>}
-   {view==='analytics'&&<Analytics sessions={sessions}/>}
+   {view==='analytics'&&<><Report sessions={sessions}/><Analytics sessions={sessions}/></>}
+   {view==='settings'&&<Settings/>}
    {view==='data'&&<Data onChanged={()=>void reload()}/>}</div></main>
-  <nav className="md:hidden fixed bottom-0 inset-x-0 grid grid-cols-4 glass border-t" style={{paddingBottom:'env(safe-area-inset-bottom)',borderColor:'rgba(148,163,184,.16)'}}>{NAV.map(([v,l])=>btn(v,l))}</nav></div>);}
+  <nav className="md:hidden fixed bottom-0 inset-x-0 grid grid-cols-5 glass border-t" style={{paddingBottom:'env(safe-area-inset-bottom)',borderColor:'rgba(148,163,184,.16)'}}>{NAV.map(([v,l])=>btn(v,l))}</nav></div>);}

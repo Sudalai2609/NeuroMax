@@ -1,11 +1,14 @@
 import {useEffect,useRef,useState} from 'react';
 import type {ErrorClass,ModuleViewProps} from '../../types';
 import {stamp} from '../../engines/timing';import {Staircase} from '../../engines/staircase';
+import {getPrefs} from '../../storage/prefs';
 import {cfgFor,COLORS,COLOR_KEY,HEX,initState,KEY_TO_COLOR,nextTrial,seeded,type Color,type Flank,type STrial} from './logic';
 interface Cur{t:STrial;L:number;dl:number;onset:number}
 const GRAY='#94A3B8';
+const SYM:Record<Color,string>={red:'●',blue:'▲',green:'■',yellow:'◆'};
 const F=(f:Flank,i:number)=><span key={i} className="text-2xl opacity-80" style={{color:f.ink?HEX[f.ink]:GRAY}}>{f.t}</span>;
 export function Stroop({sessionId,level,adaptive,onTrial,onLevel}:ModuleViewProps){
+ const cb=useRef(getPrefs().colourBlind).current;
  const L0=Math.min(5,Math.max(1,level));
  const [tr,setTr]=useState<STrial|null>(null),[rule,setRule]=useState<'ink'|'word'|null>(null);
  const st=useRef<Staircase|null>(null);if(!st.current)st.current=new Staircase({min:1,max:5,start:L0});
@@ -15,7 +18,7 @@ export function Stroop({sessionId,level,adaptive,onTrial,onLevel}:ModuleViewProp
   const S=R.current;
   const later=(f:()=>void,ms:number)=>{S.timers.push(window.setTimeout(f,ms));};
   const log=(c:Cur,resp:Color|null,rt:number|null,ok:boolean,err:ErrorClass,valid=true)=>onTrial({sessionId,moduleId:'stroop',trial:++S.trial,level:c.L,
-   stimulus:{...c.t,window:c.dl},correct:c.t.answer,response:resp,isCorrect:valid?ok:null,onsetMs:c.onset,responseMs:rt===null?null:c.onset+rt,rtMs:rt,valid,error:err});
+   stimulus:{...c.t,window:c.dl,colourBlind:cb},correct:c.t.answer,response:resp,isCorrect:valid?ok:null,onsetMs:c.onset,responseMs:rt===null?null:c.onset+rt,rtMs:rt,valid,error:err});
   const present=()=>{if(S.dead)return;const L=adaptive?st.current!.level:L0,{trial,state}=nextTrial(S.s,L,S.rng);S.s=state;
    const c:Cur={t:trial,L,dl:cfgFor(L).windowMs,onset:0};S.cur=c;setTr(trial);setRule(trial.rule);
    requestAnimationFrame(()=>{if(S.dead||S.cur!==c)return;c.onset=stamp();
@@ -33,5 +36,5 @@ export function Stroop({sessionId,level,adaptive,onTrial,onLevel}:ModuleViewProp
  return(<div className="h-full flex flex-col items-center justify-center gap-5 select-none">
   <div className="text-xs px-2 py-1 border border-line rounded num">{rule===null?'—':rule==='ink'?'MATCH INK COLOR':'MATCH WORD MEANING'}</div>
   <div className="h-24 flex items-center gap-3">{tr&&<>{tr.flank.slice(0,2).map(F)}
-   <span className="text-5xl font-bold" style={{color:tr.ink?HEX[tr.ink]:GRAY}}>{tr.word?tr.word.toUpperCase():'XXXX'}</span>{tr.flank.slice(2).map(F)}</>}</div>
-  <div className="grid grid-cols-4 gap-2 w-full max-w-md">{COLORS.map(c=><button key={c} style={{background:HEX[c]}} className="min-h-16 rounded text-bg font-semibold text-sm" onPointerDown={()=>ansRef.current(c)}>{COLOR_KEY[c]}<br/>{c}</button>)}</div></div>);}
+   <span className="text-5xl font-bold" style={{color:tr.ink?HEX[tr.ink]:GRAY}}>{cb&&tr.ink?SYM[tr.ink]+' ':''}{tr.word?tr.word.toUpperCase():'XXXX'}</span>{tr.flank.slice(2).map(F)}</>}</div>
+  <div className="grid grid-cols-4 gap-2 w-full max-w-md">{COLORS.map(c=><button key={c} style={{background:HEX[c]}} className="min-h-16 rounded text-bg font-semibold text-sm" onPointerDown={()=>ansRef.current(c)}>{COLOR_KEY[c]}<br/>{cb?SYM[c]+' ':''}{c}</button>)}</div></div>);}
