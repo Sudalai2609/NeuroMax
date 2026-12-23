@@ -30,7 +30,7 @@ export function Raven({sessionId,level,adaptive,onTrial,onLevel}:ModuleViewProps
  const fb=sel!==null&&p!==null;
  return(<div className="h-full overflow-y-auto flex flex-col items-center gap-3 select-none">{p&&<>
   <div className="grid grid-cols-3 gap-1">{p.grid.flatMap((r,y)=>r.map((c,x)=><Tile key={`${y}${x}`} cell={y===2&&x===2?null:c} size={78}/>))}</div>
-  <div className="grid resp grid-cols-4 gap-2">{p.choices.map((c,i)=><button key={i} className={`p-1 rounded border-2 ${fb?(i===p.answer?'border-ok':sel===i?'border-err':'border-line'):'border-line'}`} onPointerDown={()=>chooseRef.current(i)}><Tile cell={c} size={p.level>=7?56:64}/><div className="text-xs text-muted">{keyLabel(`choice.${i+1}`)}</div></button>)}</div>
+  <div className="grid resp grid-cols-4 gap-2">{p.choices.map((c,i)=><button key={i} className={`p-1 rounded border-2 ${fb?(i===p.answer?'border-ok':sel===i?'border-err':'border-line'):'border-line'}`} onPointerDown={()=>chooseRef.current(i)} onClick={ev=>{if(ev.detail===0)chooseRef.current(i);}} data-testid={`raven-choice-${i+1}`}><Tile cell={c} size={p.level>=7?56:64}/><div className="text-xs text-muted">{keyLabel(`choice.${i+1}`)}</div></button>)}</div>
   {fb&&<div className="text-xs text-muted max-w-sm"><div className="text-fg">{sel===p.answer?'Correct.':'Incorrect.'} Rule{p.level>1?'s':''}:</div>
    {ATTRS.filter(a=>p.rules[a].kind!=='const').map(a=><div key={a}>{ruleText(a,p.rules[a])}</div>)}<div>Other attributes stay constant.</div>
    <button className="mt-2 min-h-11 px-3 rounded border border-line text-fg" onClick={()=>nextRef.current()}>Next</button></div>}</>}</div>);}

@@ -32,6 +32,7 @@ export function Runner({spec,profiles,onDone}:{spec:RunSpec;profiles:Record<stri
    const {rec,saved}=await saveSession({id,mode:spec.mode,startedAt,slots:spec.slots,slotMs:spec.slotMs,plan:spec.plan,meta,activeMs:sched.elapsed(),completed,interruptions:sched.interruptions},trials.current,changes.current,profiles);
    if(!saved)window.alert('This session could not be saved.');
    onDone(rec);});};
+ useEffect(()=>{const e=()=>finish(false);addEventListener('coglab-end',e);return()=>removeEventListener('coglab-end',e);});
  const [armed,setArmed]=useState(false);
  useEffect(()=>{if(!armed)return;const h=setTimeout(()=>setArmed(false),3000);return()=>clearTimeout(h);},[armed]);
  useEffect(()=>{let lock:{release():Promise<void>}|null=null,off=false;
@@ -51,11 +52,11 @@ export function Runner({spec,profiles,onDone}:{spec:RunSpec;profiles:Record<stri
  const warm=spec.plan?.[i]?.warm??0,isWarm=warm>0&&warmed!==i;
  const onWarm=(t:TrialRecord)=>{if(wc.current.i!==i)wc.current={i,n:0};if(wc.current.n>=warm)return;
   onTrial({...t,valid:false,isCorrect:null,rtMs:null,error:'warmup'});if(++wc.current.n>=warm)setTimeout(()=>setWarmed(i),600);};
- return(<div className="h-full flex flex-col p-4 max-w-3xl mx-auto">
+ return(<div data-testid="runner" data-module={m} data-mode={spec.mode} data-level={startLevel(m)} data-progress={(sched.elapsed()/sched.total).toFixed(3)} className="h-full flex flex-col p-4 max-w-3xl mx-auto">
   <div className="flex items-center justify-between text-sm"><div><span className="text-muted num">{i+1}/{spec.slots.length} · </span>{NAMES[m]}{!adaptive&&<span className="text-muted"> · fixed difficulty</span>}</div>
    <div className="num text-muted live">{mmss(sched.slotRemainingMs())}</div></div>
   <div className="progress my-2 live"><i style={{width:`${Math.min(100,sched.elapsed()/sched.total*100)}%`}}/></div>
   {isWarm&&<p className="text-xs text-muted">Warm-up · unscored</p>}
   <div className="flex-1 min-h-0 overflow-auto">{View?<View key={`${i}${isWarm}`} sessionId={id} level={startLevel(m)} adaptive={adaptive&&!isWarm} onTrial={isWarm?onWarm:onTrial} onLevel={c=>{if(isWarm)return;(changes.current[m]??=[]).push(c);}}/>
    :<p className="text-muted text-sm mt-8">This module is not implemented in this build.</p>}</div>
-  <button className="btn btn-ghost end-btn" onClick={()=>armed?finish(false):setArmed(true)}>{armed?'Tap again to end':'End session'}</button></div>);}
+  <button data-testid="end-session" className="btn btn-ghost end-btn" onClick={()=>armed?finish(false):setArmed(true)}>{armed?'Tap again to end':'End session'}</button></div>);}

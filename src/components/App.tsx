@@ -2,6 +2,7 @@ import {useCallback,useEffect,useState} from 'react';import type {DifficultyProf
 import {salvage} from '../storage/finalize';import {allProfiles,allSessions,loadActive} from '../storage/db';import {ROTATION,SLOT_MS} from '../engines/scheduler';
 import {Dashboard} from './Dashboard';import {Train} from './Train';import {Runner,type RunSpec} from './Runner';import {Summary} from './Summary';import {Analytics} from './Analytics';import {sameStroopMode} from '../analytics/series';import {comparable} from '../storage/config';import {getPrefs} from '../storage/prefs';import {Insights} from './Insights';import {History} from './History';import {Data} from './Data';import {Settings} from './Settings';import {Report} from './Report';
 type View='dash'|'train'|'run'|'summary'|'analytics'|'data'|'settings';
+import {SANDBOX} from '../testing/sandbox';
 const NAV:[View,string][]=[['dash','Dashboard'],['train','Train'],['analytics','Analytics'],['data','Data'],['settings','Settings']];
 const PATH:Record<string,string>={dash:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',train:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM10 8l6 4-6 4z',analytics:'M5 20V11M12 20V4M19 20v-6',
  settings:'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4',
@@ -15,9 +16,10 @@ export function App(){
  const shown=sameStroopMode(sessions,getPrefs().colourBlind);
  const run=async(s:RunSpec)=>{if(!s.restore){try{const a=await loadActive();if(a){await salvage(a,profiles);await reload();}}catch{/* storage unavailable */}}start(s);};
  const start=(s:RunSpec)=>{setSpec(s);setView('run');};
+ useEffect(()=>{if(!SANDBOX)return;const h=(e:Event)=>void run((e as CustomEvent).detail);addEventListener('coglab-run',h);return()=>removeEventListener('coglab-run',h);});
  if(view==='run'&&spec)return <Runner spec={spec} profiles={profiles} onDone={r=>{setLast(r);setSpec(null);void reload();setView('summary');}}/>;
  const tab=(v:View)=>view===v||(v==='dash'&&view==='summary');
- const btn=(v:View,l:string)=><button key={v} className={`navbtn ${tab(v)?'navbtn-on':''}`} aria-current={tab(v)?'page':undefined} onClick={()=>setView(v)}><Icon v={v}/><span>{l}</span></button>;
+ const btn=(v:View,l:string)=><button key={v} className={`navbtn ${tab(v)?'navbtn-on':''}`} aria-current={tab(v)?'page':undefined} data-testid={`nav-${v}`} onClick={()=>setView(v)}><Icon v={v}/><span>{l}</span></button>;
  return(<div className="h-full flex flex-col md:flex-row">
   {update&&<div className="toast glass" role="status" style={{borderColor:'rgba(56,189,248,.5)'}}><span>A new version is installed.</span><button className="btn btn-primary" style={{minHeight:36,padding:'0 14px'}} onClick={()=>location.reload()}>Reload</button></div>}
   <nav className="hidden md:flex flex-col w-52 border-r glass p-3 gap-1" style={{borderColor:'rgba(148,163,184,.16)'}}><div className="px-3 py-3 text-[11px] tracking-[0.2em] text-muted">COGNITIVE LAB</div>{NAV.map(([v,l])=>btn(v,l))}</nav>

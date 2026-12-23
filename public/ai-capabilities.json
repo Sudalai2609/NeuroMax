@@ -1,0 +1,4 @@
+{"app":"cognitive-lab","api":"window.CognitiveLab","sandbox":"?aitest=1&seed=N",
+"modules":["nback","stroop","logic","gonogo","rotation","raven"],
+"methods":["getCapabilities","getState","startSession","submit","endSession","getReport","reset"],
+"accessibility":["keyboard","pointer","touch","stimulus labels","data-testid on task responses"]}
