@@ -22,3 +22,6 @@
 **Limits:** seeds fix content, not timing. Adaptive rules and export/import are covered by unit tests only, not in the browser. No automated Logic solver. Labels and announcements outside the tasks are not fully audited.
 
 **Console (for agents that cannot run JavaScript):** a person opens `/ai-test.html`, presses Run tests, downloads the JSON and uploads it to the AI.
+
+## Playing through the screen (ChatGPT cloud browser or similar)
+Give the agent `https://YOUR-SITE/?aitest=1&pace=8`. It plays with normal clicks in separate sandbox data. Reaction times are in slowed app time and are not comparable with human results.
