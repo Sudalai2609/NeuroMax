@@ -1,3 +1,4 @@
+import {highlights} from '../analytics/highlights';
 import {completionLines} from '../analytics/daily';
 import {useEffect,useState} from 'react';import type {SessionRecord,TrialRecord} from '../types';
 import {trialsFor,putSession} from '../storage/db';import {NAMES} from '../modules/registry';import {buildFeedback} from '../analytics/feedback';
@@ -17,6 +18,7 @@ export function Summary({s,sessions,all,onBackup,onClose}:{s:SessionRecord;sessi
     <div className="text-3xl font-semibold num mt-0.5">{tr===null?'…':pct(f.pooledAcc)}</div></div><TierChip tier={f.tier}/></div>
    <div className="grid grid-cols-3 gap-3 mt-3"><Cell k="Mode" v={`${({daily:'Daily rotation',focused:'Focused',assessment:'Assessment',custom:'Custom'} as Record<string,string>)[s.mode]}${s.completed?'':' · ended early'}`}/><Cell k="Active time" v={mmss(s.activeMs)}/><Cell k="Scored trials" v={tr===null?'…':String(f.scored)}/></div>
    <p className="text-[11px] text-muted mt-3">Pooled across tasks with different difficulty, so use the per-task tiers below for detail.</p></section>
+  <section className="card p-3 mb-3" aria-label="What stands out"><div className="text-xs text-muted mb-1">What stands out</div><ul className="space-y-1.5">{highlights(s,sessions).map(h=><li key={h.text} className="insight"><span className={`dot dot-${h.tone}`}/><span>{h.text}</span></li>)}</ul></section>
   <div className="grid gap-3">{f.modules.map(m=>{const r=m.result;return(<section key={m.moduleId} className="card p-3">
    <div className="flex items-center justify-between gap-2"><div className="font-medium">{NAMES[m.moduleId]}</div><TierChip tier={m.tier}/></div>
    {m.tier&&<div className="text-[11px] text-muted mt-0.5">{m.tier.blurb}</div>}
