@@ -41,7 +41,7 @@ export function GoNoGo({sessionId,level,adaptive,onTrial,onLevel}:ModuleViewProp
  return(<div data-task="gonogo" className="h-full flex flex-col items-center justify-center select-none">
   <div className="relative w-40 h-40 flex items-center justify-center">
    <span className="absolute text-muted text-3xl" style={{opacity:stim?0:1}}>+</span>
-   {stim&&<span className="sr-only" role="status">{stim} stimulus</span>}{stim==='go'&&<div className="w-24 h-24 rounded-full" style={{background:'var(--stim-go,#34D399)'}}/>}
+   {stim==='go'&&<div className="w-24 h-24 rounded-full" style={{background:'var(--stim-go,#34D399)'}}/>}
    {stim==='nogo'&&<div className="w-24 h-24 rounded-full border-8" style={{borderColor:'var(--stim-go,#34D399)'}}/>}</div>
-  <button className="btn mt-6 w-full max-w-sm text-lg" style={{minHeight:96}} onPointerDown={()=>pressRef.current()} onClick={ev=>{if(ev.detail===0)pressRef.current();}} data-testid="gonogo-press">RESPOND<span className="kbd"> ({keyLabel('gonogo.press')})</span></button>
+  <button className="btn mt-6 w-full max-w-sm text-lg" style={{minHeight:96}} onPointerDown={()=>pressRef.current()} onClick={ev=>{if(ev.detail===0)pressRef.current();}}>RESPOND<span className="kbd"> ({keyLabel('gonogo.press')})</span></button>
   <p className="text-xs text-muted mt-3">Solid circle: respond. Hollow ring: withhold.</p></div>);}

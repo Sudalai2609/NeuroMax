@@ -36,4 +36,4 @@ export function Rotation({sessionId,level,adaptive,onTrial,onLevel}:ModuleViewPr
   {view&&phase==='encode'&&<Mini g={view.original} px={Math.floor(260/view.size)}/>}
   {view&&phase!=='encode'&&<div className="grid resp grid-cols-2 gap-3">{view.choices.map((g,i)=>{
    const fb=phase==='fb'?(i===view.answer?'border-ok':sel===i?'border-err':'border-line'):'border-line';
-   return<button key={i} className={`p-2 rounded border-2 flex flex-col items-center gap-1 ${fb}`} onPointerDown={()=>chooseRef.current(i)} onClick={ev=>{if(ev.detail===0)chooseRef.current(i);}} data-testid={`rotation-choice-${i+1}`} aria-label={`Choice ${i+1}: rows ${g.map(r=>r.map(c=>c?1:0).join("")).join(" ")}`}><Mini g={g} px={Math.floor(110/view.size)}/><span className="text-xs text-muted">{keyLabel(`choice.${i+1}`)}</span></button>;})}</div>}</div>);}
+   return<button key={i} className={`p-2 rounded border-2 flex flex-col items-center gap-1 ${fb}`} onPointerDown={()=>chooseRef.current(i)} onClick={ev=>{if(ev.detail===0)chooseRef.current(i);}}><Mini g={g} px={Math.floor(110/view.size)}/><span className="text-xs text-muted">{keyLabel(`choice.${i+1}`)}</span></button>;})}</div>}</div>);}

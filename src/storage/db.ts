@@ -1,6 +1,5 @@
 import type {SessionRecord,TrialRecord} from '../types';
-import {SANDBOX} from '../testing/sandbox';
-const NAME=SANDBOX?'cognitive-lab-sandbox':'cognitive-lab',VER=1;
+const NAME='cognitive-lab',VER=1;
 const open=()=>new Promise<IDBDatabase>((res,rej)=>{const r=indexedDB.open(NAME,VER);
  r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('sessions',{keyPath:'id'});const t=d.createObjectStore('trials',{autoIncrement:true});t.createIndex('session','sessionId');
   d.createObjectStore('profiles',{keyPath:'moduleId'});d.createObjectStore('active',{keyPath:'id'});};
