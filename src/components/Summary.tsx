@@ -1,3 +1,4 @@
+import {completionLines} from '../analytics/daily';
 import {useEffect,useState} from 'react';import type {SessionRecord,TrialRecord} from '../types';
 import {trialsFor,putSession} from '../storage/db';import {NAMES} from '../modules/registry';import {buildFeedback} from '../analytics/feedback';
 import {backupReason} from '../storage/backup';import {lastBackup} from '../storage/prefs';
@@ -10,6 +11,7 @@ export function Summary({s,sessions,all,onBackup,onClose}:{s:SessionRecord;sessi
  const [hide,setHide]=useState(false),why=hide?null:backupReason(all,s,lastBackup());
  const save=async()=>{try{await putSession({...s,feedback:{alertness:al,note:note.slice(0,200)}});setSaved(true);setErr('');}catch{setErr('Could not save.');}};
  return(<div className="max-w-2xl mx-auto fade-in"><h2 className="font-semibold mb-2">Session summary</h2>
+  <ul className="card p-3 mb-3 text-sm fade-in">{completionLines(s).map(l=><li key={l}>{l}</li>)}</ul>
   {why&&<div className="card p-3 mb-3 flex flex-wrap items-center gap-2 text-sm" role="status"><span className="flex-1">{why} Consider a JSON backup.</span><button className="btn" onClick={onBackup}>Back up</button><button className="btn btn-ghost" onClick={()=>setHide(true)}>Dismiss</button></div>}
   <section className="card card-hero p-4 mb-3"><div className="flex items-center justify-between gap-3"><div><div className="text-[11px] tracking-widest text-muted">POOLED ACCURACY · ALL TASKS</div>
     <div className="text-3xl font-semibold num mt-0.5">{tr===null?'…':pct(f.pooledAcc)}</div></div><TierChip tier={f.tier}/></div>
