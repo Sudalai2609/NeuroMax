@@ -25,3 +25,6 @@
 
 ## Playing through the screen (ChatGPT cloud browser or similar)
 Give the agent `https://YOUR-SITE/?aitest=1&pace=8`. It plays with normal clicks in separate sandbox data. Reaction times are in slowed app time and are not comparable with human results.
+
+## Text mode for URL-fetching agents
+Deploy `worker/` to Cloudflare Workers (`npx wrangler deploy`, or connect the repo in Workers Builds). Start: `/?aitest=1&task=stroop&seed=42` or `task=logic`. Stroop and Logic only; untimed; stateless. Seed and code are public, so this is not cheat-proof.
