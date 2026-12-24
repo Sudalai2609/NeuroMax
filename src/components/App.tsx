@@ -1,4 +1,4 @@
-import {useCallback,useEffect,useState} from 'react';import type {DifficultyProfile,SessionRecord} from '../types';
+import {Fingerprint} from './Fingerprint';import {useCallback,useEffect,useState} from 'react';import type {DifficultyProfile,SessionRecord} from '../types';
 import {salvage} from '../storage/finalize';import {allProfiles,allSessions,loadActive} from '../storage/db';import {ROTATION,SLOT_MS} from '../engines/scheduler';
 import {Dashboard} from './Dashboard';import {Train} from './Train';import {Runner,type RunSpec} from './Runner';import {Summary} from './Summary';import {Analytics} from './Analytics';import {sameStroopMode} from '../analytics/series';import {comparable} from '../storage/config';import {getPrefs} from '../storage/prefs';import {Insights} from './Insights';import {History} from './History';import {Data} from './Data';import {Settings} from './Settings';import {Report} from './Report';
 type View='dash'|'train'|'run'|'summary'|'analytics'|'data'|'settings';
@@ -26,7 +26,7 @@ export function App(){
      onResume={()=>run({mode:active.mode,slots:active.slots,slotMs:active.slotMs,plan:active.plan,restore:{id:active.sid,activeMs:active.activeMs,startedAt:active.startedAt,changes:active.changes??{},wall:active.wall??Date.now(),interruptions:active.interruptions??[],meta:active.meta}})}/>}
    {view==='train'&&<Train onStart={run}/>}
    {view==='summary'&&last&&<Summary s={last} sessions={comparable(shown,last)} all={sessions} onBackup={()=>setView('data')} onClose={()=>setView('dash')}/>}
-   {view==='analytics'&&<><Report sessions={comparable(shown)}/><Insights sessions={comparable(shown)}/><History sessions={sessions}/><Analytics sessions={shown}/></>}
+   {view==='analytics'&&<><Fingerprint sessions={comparable(shown)}/><Report sessions={comparable(shown)}/><Insights sessions={comparable(shown)}/><History sessions={sessions}/><Analytics sessions={shown}/></>}
    {view==='settings'&&<Settings/>}
    {view==='data'&&<Data onChanged={()=>void reload()}/>}</div></main>
   <nav className="md:hidden fixed bottom-0 inset-x-0 grid grid-cols-5 glass border-t" style={{paddingBottom:'env(safe-area-inset-bottom)',borderColor:'rgba(148,163,184,.16)'}}>{NAV.map(([v,l])=>btn(v,l))}</nav></div>);}

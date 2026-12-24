@@ -84,3 +84,4 @@ html.hc body{background:#000}
 .end-btn{align-self:flex-end}.mirror .end-btn{align-self:flex-start}
 .mirror .resp{direction:rtl}.mirror .resp>*{direction:ltr}
 .hive i.part{opacity:.4}
+progress{accent-color:rgb(var(--accent))}

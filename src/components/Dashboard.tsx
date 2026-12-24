@@ -1,5 +1,5 @@
 import type {DifficultyProfile,ModuleId,SessionRecord} from '../types';import {dashboardStats,START_LEVEL} from '../storage/stats';
-import {Daily} from './Daily';import type {Briefing} from '../analytics/daily';
+import {Milestones} from './Milestones';import {Daily} from './Daily';import type {Briefing} from '../analytics/daily';
 import {lastBackup} from '../storage/prefs';
 import {weakSpot} from '../analytics/insights';
 import {ROTATION} from '../engines/scheduler';import {NAMES} from '../modules/registry';import {LEVEL_MAX,enough,history} from '../analytics/series';
@@ -10,6 +10,7 @@ export function Dashboard({sessions,all,profiles,active,onDaily,onStart,onResume
  return(<div className="max-w-3xl mx-auto"><header className="mb-4 fade-in"><h1 className="text-xl font-semibold tracking-wide">COGNITIVE LAB</h1>
    <p className="text-muted text-xs mt-1">Private and local-only. Scores describe performance on these tasks, not general intelligence.</p></header>
   <Daily sessions={all} resume={active?onResume:null} onStart={onStart} onDaily={onDaily}/>
+  <Milestones sessions={all}/>
   {sessions.length>0&&Date.now()-lastBackup()>14*864e5&&<p className="card p-3 mb-4 text-sm" role="status">{lastBackup()?'Your last backup is over 14 days old.':'No backup recorded yet.'} Open the Data tab to save or share one.</p>}
   {(()=>{const w=weakSpot(sessions,ROTATION);return w&&<p className="card p-3 mb-4 text-sm">{NAMES[w]} is furthest below your usual. Consider a focused 5 minutes.</p>;})()}
   <div className="grid sm:grid-cols-2 gap-3">{ROTATION.map((m:ModuleId,i)=>{const s=st.perModule[m],r=s.last,h=history(sessions,m,'accuracy',{limit:12}),prof=profiles[m],lv=prof?.level??START_LEVEL[m];
